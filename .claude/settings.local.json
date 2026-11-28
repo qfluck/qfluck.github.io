@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xxd)",
+      "Bash(mkdir -p table/composables)"
+    ],
+    "additionalDirectories": [
+      "d:\\code-test\\qfluck.github.io\\table"
+    ]
+  }
+}

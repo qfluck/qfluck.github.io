@@ -1,0 +1,103 @@
+<view class="container">
+  <view class="game">
+    <view class="button-bar button-bar-top">
+      <view class="action-btn btn-new" bindtap="newGame" hover-class="btn-hover">🔄 新局</view>
+      <view class="action-btn btn-undo" bindtap="undo" hover-class="btn-hover">↩️ 撤销</view>
+      <view class="action-btn btn-redo" bindtap="redo" hover-class="btn-hover">↪️ 重做</view>
+    </view>
+    <view class="button-bar button-bar-top">
+      <!-- <view class="action-btn btn-note {{noteMode ? 'active' : ''}}" bindtap="toggleNoteMode" hover-class="btn-hover">✏️ 笔记</view> -->
+      <view class="action-btn btn-hint" bindtap="useHint" hover-class="btn-hover">💡 提示</view>
+      <view class="action-btn btn-check" bindtap="checkAnswer" hover-class="btn-hover">✓ 检查</view>
+    </view>
+
+    <view class="timer-bar">
+      <view class="timer">{{timer}}</view>
+      <view class="candidate-info">{{candidateText}}</view>
+    </view>
+
+    <view class="board-wrapper">
+      <view class="sudoku-board">
+        <view
+          wx:for="{{board}}"
+          wx:for-item="row"
+          wx:key="*this"
+          wx:for-index="r"
+          class="board-row"
+        >
+          <view
+            wx:for="{{row}}"
+            wx:for-item="cell"
+            wx:key="*this"
+            wx:for-index="c"
+            class="cell {{getCellClass(r, c)}} {{activeCell && activeCell.r === r && activeCell.c === c ? 'cell-active' : ''}} {{errorCells && errorCells[r] && errorCells[r][c] ? 'cell-error' : ''}} {{conflictCells && conflictCells[r] && conflictCells[r][c] ? 'cell-conflict' : ''}} {{sameNumCells && sameNumCells[r] && sameNumCells[r][c] ? 'cell-same-num' : ''}}"
+            data-r="{{r}}"
+            data-c="{{c}}"
+            bindtap="selectCell"
+            hover-class="cell-hover"
+          >
+            <text wx:if="{{cell}}" class="cell-value">{{cell}}</text>
+            <text wx:elif="{{notes[r][c].length > 0}}" class="notes-text">{{notes[r][c]}}</text>
+            <text wx:else></text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="button-bar button-bar-number">
+      <view
+        wx:for="{{[1,2,3,4,5,6,7,8,9]}}"
+        wx:key="*this"
+        class="number-btn {{noteMode ? 'number-btn-note' : ''}}"
+        bindtap="inputNumber"
+        data-num="{{item}}"
+        hover-class="number-btn-hover"
+      >
+        {{item}}
+      </view>
+    </view>
+
+    <view class="button-bar button-bar-auto" wx:if="{{showAutoFill}}">
+      <view class="action-btn btn-auto" bindtap="autoFill" hover-class="btn-hover">⚡ 显示答案</view>
+    </view>
+
+    <view class="button-bar button-bar-collect">
+      <view class="action-btn btn-collect" bindtap="saveCollect" hover-class="btn-hover">📌 收藏</view>
+      <view class="action-btn btn-list" bindtap="showCollect" hover-class="btn-hover">📂 列表</view>
+      <text class="info-text">{{diffNames[currentDiff].name}} · 提示{{hintsUsed}}次</text>
+    </view>
+  </view>
+</view>
+
+<view class="mask" wx:if="{{showTip}}" bindtap="closeTip">
+  <view class="modal" catchtap="">
+    <view class="tip-message">{{tipText}}</view>
+    <view class="modal-ok" bindtap="closeTip" hover-class="btn-hover">确定</view>
+  </view>
+</view>
+
+<view class="collect-modal" wx:if="{{showCollectModal}}">
+  <view class="collect-content">
+    <view class="collect-header">
+      <text>我的收藏</text>
+      <text class="close-btn" bindtap="closeCollect">×</text>
+    </view>
+    <view class="collect-list">
+      <view wx:if="{{collectList.length === 0}}" class="empty-tip">暂无收藏</view>
+      <view
+        wx:for="{{collectList}}"
+        wx:key="*this"
+        wx:for-index="i"
+        class="collect-item"
+      >
+        <view class="collect-info">
+          <text>{{diffNames[item.diff].name}} | {{item.time}}</text>
+        </view>
+        <view class="collect-actions">
+          <view class="action-btn-mini load" bindtap="loadCollect" data-index="{{i}}" hover-class="btn-hover">加载</view>
+          <view class="action-btn-mini del" bindtap="delCollect" data-index="{{i}}" hover-class="btn-hover">删除</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>核裂变链式反应 - 教学演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a1628 0%, #152044 50%, #0a1628 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+        }
+
+        .header h1 {
+            font-size: 42px;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+
+        .header h1 span {
+            color: #f59e0b;
+            text-shadow: 0 0 30px rgba(245, 158, 11, 0.5);
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 16px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            color: #38bdf8;
+            font-size: 22px;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+            letter-spacing: 1px;
+        }
+
+        .card h2 .icon {
+            margin-right: 8px;
+        }
+
+        .card h3 {
+            color: #fbbf24;
+            font-size: 15px;
+            margin: 14px 0 8px;
+        }
+
+        .card p, .card li {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+
+        .card ul {
+            padding-left: 20px;
+        }
+
+        .card ul li {
+            list-style-type: none;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .card ul li::before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            color: #3b82f6;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .highlight {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+
+        .highlight-blue {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        .highlight-green {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .highlight-red {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        /* 动画区域 */
+        .animation-section {
+            grid-column: 1 / -1;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        #canvas {
+            width: 100%;
+            aspect-ratio: 2/1;
+            display: block;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.5);
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #fff;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+        }
+
+        .btn-start { background: #10b981; }
+        .btn-pause { background: #f59e0b; }
+        .btn-reset { background: #ef4444; }
+        .btn-speed { background: #6366f1; }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .slider-group input[type="range"] {
+            width: 120px;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #334155;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .slider-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #3b82f6;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 8px 16px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 8px;
+            min-width: 80px;
+        }
+
+        .stat-item .num {
+            font-size: 24px;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .stat-item .label {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        /* 教学说明区 */
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .formula-box {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            text-align: center;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            overflow-x: auto;
+        }
+
+        .formula {
+            font-family: "Courier New", monospace;
+            font-size: 18px;
+            color: #fff;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .formula .reactant { color: #38bdf8; }
+        .formula .arrow { color: #f59e0b; }
+        .formula .product { color: #10b981; }
+        .formula .neutron { color: #fbbf24; }
+        .formula .energy { color: #ef4444; }
+
+        .reaction-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+
+        .reaction-step {
+            text-align: center;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .reaction-step .emoji {
+            font-size: 32px;
+            margin-bottom: 6px;
+        }
+
+        .reaction-step .desc {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .reaction-step .label {
+            color: #38bdf8;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .reaction-arrow {
+            font-size: 28px;
+            color: #f59e0b;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .legend-dot.uranium { background: #3b82f6; }
+        .legend-dot.neutron { background: #fbbf24; }
+        .legend-dot.fragment { background: #10b981; }
+        .legend-dot.energy { background: #ef4444; }
+
+        /* 知识点卡片 */
+        .knowledge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .knowledge-card {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+            padding: 16px;
+            border: 1px solid rgba(59, 130, 246, 0.12);
+        }
+
+        .knowledge-card .k-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .knowledge-card .k-title {
+            color: #fbbf24;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .knowledge-card .k-desc {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 16px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #3b82f6, transparent);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 8px;
+            border: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 16px;
+            width: 10px;
+            height: 10px;
+            background: #3b82f6;
+            border-radius: 50%;
+        }
+
+        .timeline-item .year {
+            color: #f59e0b;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .timeline-item .event {
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .scientist-name {
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 28px;
+            }
+            .reaction-arrow {
+                transform: rotate(90deg);
+            }
+            .reaction-diagram {
+                flex-direction: column;
+            }
+            .formula {
+                font-size: 14px;
+            }
+            .controls {
+                flex-direction: column;
+            }
+            .stats {
+                order: -1;
+            }
+            #canvas {
+                aspect-ratio: 1/1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚛️ 核裂变 <span>链式反应</span></h1>
+            <p>Nuclear Fission Chain Reaction — 交互式教学演示</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 动画演示 -->
+            <div class="card animation-section">
+                <h2><span class="icon">🎬</span>链式反应动画模拟</h2>
+                <div class="canvas-wrapper">
+                    <canvas id="canvas"></canvas>
+                    <div class="controls">
+                        <div class="stats">
+                            <div class="stat-item">
+                                <div class="num" id="fissionCount">0</div>
+                                <div class="label">裂变次数</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="num" id="neutronCount">0</div>
+                                <div class="label">中子数</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="num" id="energyCount">0</div>
+                                <div class="label">能量(MeV)</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="num" id="genCount">0</div>
+                                <div class="label">反应代数</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                            <button class="control-btn btn-start" id="startBtn">▶ 启动</button>
+                            <button class="control-btn btn-pause" id="pauseBtn">⏸ 暂停</button>
+                            <button class="control-btn btn-reset" id="resetBtn">⟳ 重置</button>
+                        </div>
+                        <div class="slider-group">
+                            <span>🐢</span>
+                            <input type="range" id="speedSlider" min="1" max="10" value="5">
+                            <span>🐇</span>
+                            <span id="speedLabel" style="min-width:50px">中速</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="legend" style="margin-top:12px">
+                    <div class="legend-item">
+                        <div class="legend-dot uranium"></div>
+                        <span>铀-235 原子核</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot neutron"></div>
+                        <span>中子 (n)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot fragment"></div>
+                        <span>裂变碎片</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot energy"></div>
+                        <span>能量释放 ⚡</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 什么是核裂变 -->
+            <div class="card">
+                <h2><span class="icon">💥</span>什么是核裂变？</h2>
+                <p><span class="highlight">核裂变</span>（Nuclear Fission）是一个重原子核（如铀-235）在吸收一个中子后，分裂成两个较轻原子核的过程。这一过程中会<span class="highlight-red">释放巨大能量</span>，并产生<span class="highlight-blue">2~3个新的中子</span>。</p>
+                
+                <h3>核裂变反应方程式</h3>
+                <div class="formula-box">
+                    <div class="formula">
+                        <span class="neutron">¹₀n</span>
+                        <span> + </span>
+                        <span class="reactant">²³⁵₉₂U</span>
+                        <span class="arrow"> → </span>
+                        <span class="product">¹⁴¹₅₆Ba</span>
+                        <span> + </span>
+                        <span class="product">⁹²₃₆Kr</span>
+                        <span> + </span>
+                        <span class="neutron">3 ¹₀n</span>
+                        <span class="energy"> + ~200 MeV</span>
+                    </div>
+                </div>
+
+                <h3>反应步骤</h3>
+                <div class="reaction-diagram">
+                    <div class="reaction-step">
+                        <div class="emoji">🎯</div>
+                        <div class="label">中子撞击</div>
+                        <div class="desc">一个慢中子轰击<br>铀-235原子核</div>
+                    </div>
+                    <div class="reaction-arrow">→</div>
+                    <div class="reaction-step">
+                        <div class="emoji">⚡</div>
+                        <div class="label">核裂变</div>
+                        <div class="desc">铀核分裂为两个<br>较轻的原子核</div>
+                    </div>
+                    <div class="reaction-arrow">→</div>
+                    <div class="reaction-step">
+                        <div class="emoji">💫</div>
+                        <div class="label">释放中子</div>
+                        <div class="desc">释放2~3个新中子<br>继续轰击其他铀核</div>
+                    </div>
+                    <div class="reaction-arrow">→</div>
+                    <div class="reaction-step">
+                        <div class="emoji">🔥</div>
+                        <div class="label">链式反应</div>
+                        <div class="desc">反应不断持续<br>形成自持链式反应</div>
+                    </div>
+                </div>
+
+                <h3>关键数据</h3>
+                <div class="knowledge-grid">
+                    <div class="knowledge-card">
+                        <div class="k-icon">⚡</div>
+                        <div class="k-title">200 MeV</div>
+                        <div class="k-desc">每次裂变释放约200 MeV能量，相当于3.2×10⁻¹¹焦耳</div>
+                    </div>
+                    <div class="knowledge-card">
+                        <div class="k-icon">🔢</div>
+                        <div class="k-title">2.43 个中子</div>
+                        <div class="k-desc">铀-235每次裂变平均释放2.43个中子</div>
+                    </div>
+                    <div class="knowledge-card">
+                        <div class="k-icon">🌡️</div>
+                        <div class="k-title">~10⁷ °C</div>
+                        <div class="k-desc">裂变瞬间核心温度可达数千万摄氏度</div>
+                    </div>
+                    <div class="knowledge-card">
+                        <div class="k-icon">⏱️</div>
+                        <div class="k-title">10⁻¹⁴ s</div>
+                        <div class="k-desc">一次裂变反应发生在约10⁻¹⁴秒内</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 链式反应原理 -->
+            <div class="card">
+                <h2><span class="icon">⛓️</span>链式反应原理</h2>
+                <p>链式反应（Chain Reaction）是指核裂变产生的中子继续轰击其他可裂变原子核，使反应<span class="highlight">持续进行</span>的过程。</p>
+
+                <h3>临界条件</h3>
+                <div class="knowledge-grid">
+                    <div class="knowledge-card" style="border-color:rgba(16,185,129,0.3)">
+                        <div class="k-icon">🟢</div>
+                        <div class="k-title" style="color:#10b981">超临界</div>
+                        <div class="k-desc">每个裂变产生的中子中，平均有<b style="color:#10b981">&gt;1个</b>引发下一次裂变。反应呈指数增长，如原子弹爆炸。</div>
+                    </div>
+                    <div class="knowledge-card" style="border-color:rgba(59,130,246,0.3)">
+                        <div class="k-icon">🔵</div>
+                        <div class="k-title" style="color:#38bdf8">临界</div>
+                        <div class="k-desc">每个裂变产生的中子中，平均有<b style="color:#38bdf8">=1个</b>引发下一次裂变。反应稳定持续，如核反应堆。</div>
+                    </div>
+                    <div class="knowledge-card" style="border-color:rgba(239,68,68,0.3)">
+                        <div class="k-icon">🔴</div>
+                        <div class="k-title" style="color:#ef4444">次临界</div>
+                        <div class="k-desc">每个裂变产生的中子中，平均有<b style="color:#ef4444">&lt;1个</b>引发下一次裂变。反应逐渐衰减停止。</div>
+                    </div>
+                </div>
+
+                <h3>临界质量</h3>
+                <p>铀-235的<span class="highlight">临界质量</span>约为 <b style="color:#fbbf24">52 kg</b>（裸球体），但通过使用中子反射层和压缩技术，可以降至 <b style="color:#fbbf24">15 kg</b> 左右。如果铀块质量小于临界质量，中子会从表面逃逸，无法维持链式反应。</p>
+
+                <h3>中子的作用</h3>
+                <p>中子不带电荷，可以轻松接近带正电的原子核而不受库仑斥力阻碍，因此是<span class="highlight-blue">理想的"炮弹"</span>。在核反应堆中，通常使用<span class="highlight-green">慢化剂</span>（石墨或重水）将快中子减速为<span class="highlight-blue">热中子</span>，因为热中子引发铀-235裂变的概率更高。</p>
+            </div>
+
+            <!-- 发现历史 -->
+            <div class="card full-width">
+                <h2><span class="icon">📜</span>核裂变发现的历史</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="year">1932年</div>
+                        <div class="event"><span class="scientist-name">詹姆斯·查德威克</span>发现中子，为核裂变研究提供了关键"炮弹"。</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="year">1934年</div>
+                        <div class="event"><span class="scientist-name">恩里科·费米</span>用中子轰击铀，发现多种放射性产物，但误认为是超铀元素。</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="year">1938年</div>
+                        <div class="event"><span class="scientist-name">奥托·哈恩</span>和<span class="scientist-name">弗里茨·斯特拉斯曼</span>通过精确化学分析，证实铀经中子轰击后产生了钡元素——这是核裂变的决定性证据。</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="year">1939年</div>
+                        <div class="event"><span class="scientist-name">莉泽·迈特纳</span>和<span class="scientist-name">奥托·弗里施</span>用玻尔的液滴模型解释了核裂变现象，并计算出每次裂变释放约200 MeV能量。</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="year">1939年</div>
+                        <div class="event"><span class="scientist-name">尼尔斯·玻尔</span>将发现带到美国，<span class="scientist-name">费米</span>等人实验证实链式反应的可行性。</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="year">1942年</div>
+                        <div class="event">费米领导建成<span class="highlight-blue">芝加哥1号反应堆（CP-1）</span>——人类第一个人工核反应堆，实现了可控链式反应。</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 控制与应用 -->
+            <div class="card">
+                <h2><span class="icon">🏭</span>控制与应用</h2>
+                
+                <h3>可控链式反应 — 核电站</h3>
+                <p>在核反应堆中，通过<span class="highlight-blue">控制棒</span>（硼或镉制成，能吸收中子）和<span class="highlight-green">慢化剂</span>精确控制反应速率，使链式反应维持在临界状态，持续稳定地释放热能用于发电。</p>
+                
+                <div class="knowledge-grid">
+                    <div class="knowledge-card">
+                        <div class="k-icon">🕹️</div>
+                        <div class="k-title">控制棒</div>
+                        <div class="k-desc">插入以吸收多余中子，减慢反应；拔出则加速反应。精确调节反应速率。</div>
+                    </div>
+                    <div class="knowledge-card">
+                        <div class="k-icon">💧</div>
+                        <div class="k-title">慢化剂</div>
+                        <div class="k-desc">将快中子（~2 MeV）减速为热中子（~0.025 eV），提高裂变概率。常用石墨、重水或轻水。</div>
+                    </div>
+                    <div class="knowledge-card">
+                        <div class="k-icon">🧊</div>
+                        <div class="k-title">冷却剂</div>
+                        <div class="k-desc">带走堆芯热量，防止过热熔毁。同时将热能传递给蒸汽发生器发电。</div>
+                    </div>
+                    <div class="knowledge-card">
+                        <div class="k-icon">🛡️</div>
+                        <div class="k-title">安全壳</div>
+                        <div class="k-desc">多层防护屏障，防止放射性物质泄漏到外部环境。</div>
+                    </div>
+                </div>
+
+                <h3>不可控链式反应 — 原子弹</h3>
+                <p>将两块亚临界质量的铀-235迅速合为一体，形成<span class="highlight-red">超临界质量</span>，中子数量呈指数级增长，在极短时间内释放出巨大能量，造成猛烈爆炸。</p>
+            </div>
+
+            <!-- 质能关系 -->
+            <div class="card">
+                <h2><span class="icon">📐</span>质能关系</h2>
+                <p>核裂变的能量来源可以用爱因斯坦的<span class="highlight">质能方程</span>来解释：</p>
+                <div class="formula-box" style="border-color:rgba(239,68,68,0.3)">
+                    <div class="formula">
+                        <span style="color:#ef4444;font-size:24px">E = mc²</span>
+                    </div>
+                </div>
+                <p>裂变产物的总质量略小于反应前的总质量，这个<span class="highlight-blue">质量亏损</span>（Δm）按照 E = mc² 转化为巨大的能量。由于光速 c 是一个极大的数值（3×10⁸ m/s），即使微小的质量亏损也能释放惊人的能量。</p>
+                
+                <div class="knowledge-grid" style="margin-top:12px">
+                    <div class="knowledge-card">
+                        <div class="k-icon">⚖️</div>
+                        <div class="k-title">1克铀-235</div>
+                        <div class="k-desc">完全裂变释放约 <b style="color:#fbbf24">8.2×10¹⁰ 焦耳</b>，相当于 <b style="color:#fbbf24">2.7吨</b>标准煤燃烧的能量</div>
+                    </div>
+                    <div class="knowledge-card">
+                        <div class="k-icon">📊</div>
+                        <div class="k-title">质量亏损</div>
+                        <div class="k-desc">每次裂变质量亏损约 <b style="color:#38bdf8">0.1%</b>，约 0.2 原子质量单位</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let W, H;
+        function resize() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            W = rect.width;
+            H = rect.height;
+            canvas.width = W * dpr;
+            canvas.height = H * dpr;
+            ctx.scale(dpr, dpr);
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const uraniumNuclei = [];
+        const neutrons = [];
+        const fragments = [];
+        const energyBursts = [];
+
+        let isRunning = false;
+        let animId = null;
+        let fissionCount = 0;
+        let genCount = 0;
+        let speedMultiplier = 1;
+        let timer = 0;
+
+        const MAX_NUCLEI = 50;
+        const NEUTRON_SPEED = 1.2;
+        const FISSION_CHANCE = 0.5;
+
+        function initUranium() {
+            uraniumNuclei.length = 0;
+            const padding = 40;
+            const cols = 8;
+            const rows = Math.ceil(MAX_NUCLEI / cols);
+            const cellW = (W - padding * 2) / cols;
+            const cellH = (H - padding * 2) / rows;
+            let idx = 0;
+            for (let r = 0; r < rows && idx < MAX_NUCLEI; r++) {
+                for (let c = 0; c < cols && idx < MAX_NUCLEI; c++) {
+                    const x = padding + c * cellW + cellW / 2 + (Math.random() - 0.5) * cellW * 0.3;
+                    const y = padding + r * cellH + cellH / 2 + (Math.random() - 0.5) * cellH * 0.3;
+                    uraniumNuclei.push({
+                        x, y,
+                        r: 10 + Math.random() * 2,
+                        alive: true,
+                        pulse: Math.random() * Math.PI * 2
+                    });
+                    idx++;
+                }
+            }
+        }
+
+        function spawnNeutron(x, y, angle) {
+            neutrons.push({
+                x, y,
+                vx: Math.cos(angle) * NEUTRON_SPEED * speedMultiplier,
+                vy: Math.sin(angle) * NEUTRON_SPEED * speedMultiplier,
+                life: 300,
+                r: 3
+            });
+        }
+
+        function doFission(nucleus) {
+            nucleus.alive = false;
+            fissionCount++;
+            genCount++;
+
+            const numNeutrons = 2 + Math.floor(Math.random() * 2);
+            for (let i = 0; i < numNeutrons; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 20 + Math.random() * 15;
+                spawnNeutron(
+                    nucleus.x + Math.cos(angle) * dist,
+                    nucleus.y + Math.sin(angle) * dist,
+                    angle + (Math.random() - 0.5) * 0.5
+                );
+            }
+
+            for (let i = 0; i < 2; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                fragments.push({
+                    x: nucleus.x,
+                    y: nucleus.y,
+                    vx: Math.cos(angle) * (1 + Math.random()),
+                    vy: Math.sin(angle) * (1 + Math.random()),
+                    life: 120,
+                    r: 6 + Math.random() * 2
+                });
+            }
+
+            for (let i = 0; i < 6; i++) {
+                energyBursts.push({
+                    x: nucleus.x + (Math.random() - 0.5) * 10,
+                    y: nucleus.y + (Math.random() - 0.5) * 10,
+                    r: 2 + Math.random() * 3,
+                    life: 30 + Math.random() * 20,
+                    maxLife: 50
+                });
+            }
+
+            updateStats();
+        }
+
+        function resetAll() {
+            isRunning = false;
+            if (animId) {
+                cancelAnimationFrame(animId);
+                animId = null;
+            }
+            neutrons.length = 0;
+            fragments.length = 0;
+            energyBursts.length = 0;
+            fissionCount = 0;
+            genCount = 0;
+            timer = 0;
+            initUranium();
+            updateStats();
+            document.getElementById('startBtn').textContent = '▶ 启动';
+            draw();
+        }
+
+        function updateStats() {
+            const alive = uraniumNuclei.filter(n => n.alive).length;
+            document.getElementById('fissionCount').textContent = fissionCount;
+            document.getElementById('neutronCount').textContent = neutrons.length;
+            document.getElementById('energyCount').textContent = (fissionCount * 200).toLocaleString();
+            document.getElementById('genCount').textContent = genCount;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+
+            ctx.fillStyle = 'rgba(15,23,42,0.95)';
+            ctx.fillRect(0, 0, W, H);
+
+            const gridSize = 30;
+            ctx.strokeStyle = 'rgba(59,130,246,0.04)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < W; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, H);
+                ctx.stroke();
+            }
+            for (let y = 0; y < H; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(W, y);
+                ctx.stroke();
+            }
+
+            for (const nucleus of uraniumNuclei) {
+                if (!nucleus.alive) continue;
+                nucleus.pulse += 0.02;
+                const pulseR = nucleus.r + Math.sin(nucleus.pulse) * 1.5;
+
+                const grad = ctx.createRadialGradient(nucleus.x, nucleus.y, 0, nucleus.x, nucleus.y, pulseR + 4);
+                grad.addColorStop(0, 'rgba(59,130,246,0.8)');
+                grad.addColorStop(0.6, 'rgba(37,99,235,0.9)');
+                grad.addColorStop(1, 'rgba(30,64,175,0.6)');
+                ctx.beginPath();
+                ctx.arc(nucleus.x, nucleus.y, pulseR + 4, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(nucleus.x, nucleus.y, pulseR, 0, Math.PI * 2);
+                ctx.fillStyle = '#3b82f6';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(nucleus.x - nucleus.r * 0.25, nucleus.y - nucleus.r * 0.25, nucleus.r * 0.3, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(96,165,250,0.3)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(nucleus.x, nucleus.y, pulseR + 8, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            for (const n of neutrons) {
+                const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r + 3);
+                grad.addColorStop(0, '#fef08a');
+                grad.addColorStop(0.5, '#f59e0b');
+                grad.addColorStop(1, 'rgba(245,158,11,0)');
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.r + 3, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(n.x - 1, n.y - 1, n.r * 0.4, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.fill();
+            }
+
+            for (const f of fragments) {
+                const alpha = Math.max(0, f.life / 120);
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(52,211,153,${alpha})`;
+                ctx.fill();
+                ctx.strokeStyle = `rgba(16,185,129,${alpha * 0.5})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            for (const e of energyBursts) {
+                const alpha = Math.max(0, e.life / e.maxLife);
+                const grad = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 2);
+                grad.addColorStop(0, `rgba(239,68,68,${alpha})`);
+                grad.addColorStop(0.5, `rgba(245,158,11,${alpha * 0.5})`);
+                grad.addColorStop(1, `rgba(239,68,68,0)`);
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, e.r * 2, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+            }
+
+            if (fissionCount === 0 && !isRunning) {
+                ctx.fillStyle = 'rgba(148,163,184,0.6)';
+                ctx.font = '16px "Microsoft YaHei"';
+                ctx.textAlign = 'center';
+                ctx.fillText('点击「启动」按钮观察链式反应', W / 2, H - 20);
+            }
+
+            if (uraniumNuclei.every(n => !n.alive) && fissionCount > 0) {
+                ctx.fillStyle = 'rgba(239,68,68,0.8)';
+                ctx.font = 'bold 24px "Microsoft YaHei"';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚡ 链式反应完成 ⚡', W / 2, H / 2 - 10);
+                ctx.fillStyle = 'rgba(148,163,184,0.6)';
+                ctx.font = '14px "Microsoft YaHei"';
+                ctx.fillText(`共发生 ${fissionCount} 次裂变，释放 ${(fissionCount * 200).toLocaleString()} MeV 能量`, W / 2, H / 2 + 30);
+            }
+        }
+
+        function update() {
+            const aliveNuclei = uraniumNuclei.filter(n => n.alive);
+
+            for (const n of neutrons) {
+                n.x += n.vx;
+                n.y += n.vy;
+                n.life--;
+
+                if (n.x < 0 || n.x > W || n.y < 0 || n.y > H) {
+                    n.life = 0;
+                    continue;
+                }
+
+                for (const nucleus of aliveNuclei) {
+                    if (!nucleus.alive) continue;
+                    const dx = n.x - nucleus.x;
+                    const dy = n.y - nucleus.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < nucleus.r + 10) {
+                        if (Math.random() < FISSION_CHANCE) {
+                            doFission(nucleus);
+                        }
+                        n.life = 0;
+                        break;
+                    }
+                }
+            }
+
+            for (let i = neutrons.length - 1; i >= 0; i--) {
+                if (neutrons[i].life <= 0) {
+                    neutrons.splice(i, 1);
+                }
+            }
+
+            for (const f of fragments) {
+                f.x += f.vx;
+                f.y += f.vy;
+                f.vx *= 0.98;
+                f.vy *= 0.98;
+                f.life--;
+            }
+            for (let i = fragments.length - 1; i >= 0; i--) {
+                if (fragments[i].life <= 0) fragments.splice(i, 1);
+            }
+
+            for (const e of energyBursts) {
+                e.r += 0.5;
+                e.life--;
+            }
+            for (let i = energyBursts.length - 1; i >= 0; i--) {
+                if (energyBursts[i].life <= 0) energyBursts.splice(i, 1);
+            }
+
+            const remaining = uraniumNuclei.filter(n => n.alive).length;
+            if (remaining > 0 && neutrons.length === 0 && timer > 60) {
+                if (Math.random() < 0.02) {
+                    const alive = uraniumNuclei.filter(n => n.alive);
+                    if (alive.length > 0) {
+                        const target = alive[Math.floor(Math.random() * alive.length)];
+                        const angle = Math.random() * Math.PI * 2;
+                        spawnNeutron(target.x + Math.cos(angle) * 40, target.y + Math.sin(angle) * 40, angle);
+                    }
+                }
+            }
+
+            updateStats();
+            draw();
+        }
+
+        function loop() {
+            if (isRunning) {
+                timer++;
+                update();
+            }
+            animId = requestAnimationFrame(loop);
+        }
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            if (!isRunning) {
+                isRunning = true;
+                if (fissionCount === 0) {
+                    const center = uraniumNuclei[Math.floor(uraniumNuclei.length / 2)];
+                    if (center && center.alive) {
+                        spawnNeutron(center.x - 30, center.y + (Math.random() - 0.5) * 20, 0);
+                    }
+                }
+                document.getElementById('startBtn').textContent = '▶ 运行中';
+                if (!animId) loop();
+            }
+        });
+
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            isRunning = false;
+            document.getElementById('startBtn').textContent = '▶ 继续';
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+        const speedSlider = document.getElementById('speedSlider');
+        const speedLabel = document.getElementById('speedLabel');
+        speedSlider.addEventListener('input', () => {
+            const val = parseInt(speedSlider.value);
+            speedMultiplier = val / 5;
+            const labels = ['极慢', '慢速', '较慢', '中慢', '中速', '中快', '较快', '快速', '很快', '极快'];
+            speedLabel.textContent = labels[val - 1] || '中速';
+            for (const n of neutrons) {
+                const mag = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
+                if (mag > 0) {
+                    n.vx = (n.vx / mag) * NEUTRON_SPEED * speedMultiplier;
+                    n.vy = (n.vy / mag) * NEUTRON_SPEED * speedMultiplier;
+                }
+            }
+        });
+
+        initUranium();
+        draw();
+        loop();
+    </script>
+</body>
+</html>

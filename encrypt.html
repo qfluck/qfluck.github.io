@@ -2,25 +2,38 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description" content="浏览器本地对称加密与解密工具。" />
     <title>对称加密工具 | 本地处理</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.js"
+        integrity="sha384-FUX7p/8KyhmpTt6AIH5uP6iqMXn8CXWI+CS5ENQdwOq6DxzbrGEB7ytb9HA8IyuO"
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    ></script>
     <style>
         :root {
-            --primary: #0f766e;
-            --primary-strong: #115e59;
-            --success: #15803d;
-            --danger: #b91c1c;
-            --warning: #b45309;
-            --bg: #f7faf9;
-            --panel: #ffffff;
-            --text: #10201d;
-            --muted: #63736f;
-            --border: #dbe7e4;
-            --radius: 8px;
-            --shadow: 0 16px 42px rgba(13, 52, 46, 0.10);
+            color-scheme: light dark;
+            --primary: light-dark(#0f766e, #2dd4bf);
+            --primary-strong: light-dark(#115e59, #5eead4);
+            --primary-soft: light-dark(rgba(15, 118, 110, 0.10), rgba(45, 212, 191, 0.14));
+            --success: light-dark(#15803d, #22c55e);
+            --danger: light-dark(#b91c1c, #ef4444);
+            --warning: light-dark(#b45309, #f59e0b);
+            --bg: light-dark(#f6faf9, #0b1413);
+            --panel: light-dark(rgba(255, 255, 255, 0.92), rgba(17, 29, 27, 0.90));
+            --input-bg: light-dark(#ffffff, #13221f);
+            --header-bg: light-dark(#10201d, #0f1b19);
+            --text: light-dark(#10201d, #e6f2ef);
+            --muted: light-dark(#586c68, #93aba6);
+            --label: light-dark(#36524d, #b8ccc7);
+            --border: light-dark(#dbe7e4, #233834);
+            --btn-fg: light-dark(#ffffff, #06211e);
+            --shadow: light-dark(0 16px 42px rgba(13, 52, 46, 0.10), 0 18px 44px rgba(0, 0, 0, 0.42));
+            --radius: 10px;
+            accent-color: var(--primary);
         }
 
         * { box-sizing: border-box; }
@@ -29,7 +42,7 @@
             min-height: 100vh;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
             background:
-                linear-gradient(135deg, rgba(15, 118, 110, 0.10), transparent 34%),
+                radial-gradient(820px 460px at 8% -10%, var(--primary-soft), transparent 60%),
                 var(--bg);
             color: var(--text);
             line-height: 1.55;
@@ -43,15 +56,19 @@
 
         .nav {
             display: inline-flex;
+            align-items: center;
+            gap: 6px;
             margin-bottom: 20px;
             color: var(--primary);
             text-decoration: none;
             font-weight: 700;
         }
 
+        .nav:hover { color: var(--primary-strong); }
+
         .panel {
             overflow: hidden;
-            background: rgba(255, 255, 255, 0.9);
+            background: var(--panel);
             border: 1px solid var(--border);
             border-radius: var(--radius);
             box-shadow: var(--shadow);
@@ -59,14 +76,15 @@
 
         header {
             padding: 28px;
-            background: #10201d;
-            color: white;
+            background: var(--header-bg);
+            color: #f8fafc;
+            border-bottom: 1px solid var(--border);
         }
 
         h1 {
             margin: 0;
-            font-size: clamp(1.7rem, 4vw, 2.6rem);
-            letter-spacing: 0;
+            font-size: clamp(1.7rem, 4vw, 2.5rem);
+            letter-spacing: -0.01em;
             line-height: 1.15;
         }
 
@@ -79,55 +97,51 @@
 
         .settings {
             display: grid;
-            grid-template-columns: minmax(220px, 1fr) 180px auto;
+            grid-template-columns: minmax(220px, 1fr) 190px auto;
             gap: 14px;
             align-items: end;
             margin-bottom: 22px;
         }
 
         .field { display: grid; gap: 8px; }
-        label { font-weight: 750; color: #36524d; }
+        label { font-weight: 750; color: var(--label); }
 
         input, select, textarea {
             width: 100%;
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            background: white;
+            background: var(--input-bg);
             color: var(--text);
             padding: 12px 13px;
             font: inherit;
             outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
         textarea {
             min-height: 260px;
             resize: vertical;
-            font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
             font-size: 0.94rem;
         }
 
         input:focus, select:focus, textarea:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+            box-shadow: 0 0 0 4px var(--primary-soft);
         }
 
-        .key-row {
-            position: relative;
-        }
-
-        .key-row input {
-            padding-right: 88px;
-        }
+        .key-row { position: relative; }
+        .key-row input { padding-right: 88px; }
 
         .ghost-btn {
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            background: white;
+            background: var(--input-bg);
             color: var(--text);
             min-height: 44px;
             padding: 0 14px;
             cursor: pointer;
-            font-weight: 750;
+            font-weight: 700;
         }
 
         .key-toggle {
@@ -140,14 +154,14 @@
         }
 
         .hint {
-            margin: 7px 0 0;
+            margin: 6px 0 0;
             color: var(--muted);
-            font-size: 0.9rem;
+            font-size: 0.88rem;
         }
 
         .workbench {
             display: grid;
-            grid-template-columns: 1fr 72px 1fr;
+            grid-template-columns: 1fr 84px 1fr;
             gap: 16px;
             align-items: stretch;
         }
@@ -167,11 +181,14 @@
         }
 
         .copy-btn {
-            border: 0;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 10px;
             color: var(--primary);
-            background: transparent;
+            background: var(--input-bg);
             cursor: pointer;
-            font-weight: 750;
+            font-weight: 700;
+            font-size: 0.86rem;
         }
 
         .actions {
@@ -184,14 +201,14 @@
             min-height: 44px;
             border: 0;
             border-radius: var(--radius);
-            color: white;
+            color: #ffffff;
             cursor: pointer;
             font-weight: 800;
             padding: 0 14px;
-            box-shadow: 0 8px 18px rgba(13, 52, 46, 0.12);
+            box-shadow: 0 8px 18px rgba(13, 52, 46, 0.14);
         }
 
-        .btn.encrypt { background: var(--primary); }
+        .btn.encrypt { background: var(--primary); color: var(--btn-fg); }
         .btn.decrypt { background: var(--success); }
         .btn.clear { background: #475569; }
         .btn:hover, .ghost-btn:hover, .copy-btn:hover { filter: brightness(0.96); }
@@ -203,6 +220,7 @@
             gap: 12px;
             color: var(--muted);
             font-size: 0.86rem;
+            font-variant-numeric: tabular-nums;
         }
 
         #toast {
@@ -216,7 +234,7 @@
             padding: 12px 18px;
             border-radius: var(--radius);
             background: #10201d;
-            color: white;
+            color: #ffffff;
             transition: opacity 0.2s ease, transform 0.2s ease;
             box-shadow: var(--shadow);
         }
@@ -240,11 +258,15 @@
             .actions { grid-template-columns: 1fr; }
             textarea { min-height: 190px; }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
     </style>
 </head>
 <body>
     <main class="shell">
-        <a class="nav" href="/">返回首页</a>
+        <a class="nav" href="/">&larr; 返回首页</a>
         <section class="panel">
             <header>
                 <h1>对称加密工具</h1>
@@ -257,7 +279,7 @@
                         <label for="key">密钥</label>
                         <div class="key-row">
                             <input type="password" id="key" placeholder="输入加密或解密密钥" autocomplete="off" />
-                            <button class="ghost-btn key-toggle" id="toggleKey" type="button">显示</button>
+                            <button class="ghost-btn key-toggle" id="toggleKey" type="button" aria-pressed="false">显示</button>
                         </div>
                         <p class="hint" id="keyHint">建议使用至少 12 个字符，并混合大小写、数字和符号。</p>
                     </div>
@@ -341,7 +363,7 @@
 
         function requireReady(target) {
             if (!window.CryptoJS) {
-                showToast("CryptoJS 未加载，请检查网络后刷新页面。", "error");
+                showToast("CryptoJS 未加载，请检查网络或刷新页面。", "error");
                 return false;
             }
             if (!keyEl.value.trim()) {
@@ -389,8 +411,7 @@
                 showToast("已复制到剪贴板。");
             } catch (error) {
                 target.select();
-                document.execCommand("copy");
-                showToast("已复制到剪贴板。");
+                showToast("自动复制受限，已为你选中文本，请按 Ctrl+C 复制。", "warn");
             }
         }
 
@@ -412,13 +433,14 @@
             const isPassword = keyEl.type === "password";
             keyEl.type = isPassword ? "text" : "password";
             $("toggleKey").textContent = isPassword ? "隐藏" : "显示";
+            $("toggleKey").setAttribute("aria-pressed", String(isPassword));
         });
         document.querySelectorAll("[data-copy]").forEach(button => {
             button.addEventListener("click", () => copyText(button.dataset.copy));
         });
         [plainEl, cipherEl, keyEl].forEach(el => el.addEventListener("input", updateStats));
         document.addEventListener("keydown", event => {
-            if (event.ctrlKey && event.key === "Enter") {
+            if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
                 processText(document.activeElement === cipherEl ? "decrypt" : "encrypt");
             }
         });

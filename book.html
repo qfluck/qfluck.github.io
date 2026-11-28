@@ -3,26 +3,36 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description" content="本地 PDF 书籍阅读入口。" />
     <title>投资书籍 | 阅读清单</title>
     <style>
         :root {
-            --primary: #0f766e;
-            --accent: #b45309;
-            --bg: #f7faf9;
-            --panel: #ffffff;
-            --text: #10201d;
-            --muted: #63736f;
-            --border: #dbe7e4;
-            --radius: 8px;
-            --shadow: 0 12px 30px rgba(13, 52, 46, 0.09);
+            color-scheme: light dark;
+            --primary: light-dark(#0f766e, #2dd4bf);
+            --primary-strong: light-dark(#115e59, #5eead4);
+            --primary-soft: light-dark(rgba(15, 118, 110, 0.10), rgba(45, 212, 191, 0.14));
+            --accent: light-dark(#b45309, #fbbf24);
+            --bg: light-dark(#f6faf9, #0b1413);
+            --panel: light-dark(#ffffff, #111d1b);
+            --text: light-dark(#10201d, #e6f2ef);
+            --muted: light-dark(#586c68, #93aba6);
+            --border: light-dark(#dbe7e4, #233834);
+            --btn-fg: light-dark(#ffffff, #06211e);
+            --radius: 10px;
+            --shadow: light-dark(0 12px 30px rgba(13, 52, 46, 0.09), 0 14px 34px rgba(0, 0, 0, 0.36));
+            accent-color: var(--primary);
         }
 
         * { box-sizing: border-box; }
         body {
             margin: 0;
+            min-height: 100vh;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-            background: var(--bg);
+            background:
+                radial-gradient(800px 420px at 10% -10%, var(--primary-soft), transparent 60%),
+                var(--bg);
             color: var(--text);
             line-height: 1.6;
         }
@@ -43,6 +53,8 @@
             margin-bottom: 22px;
         }
 
+        .nav:hover { color: var(--primary-strong); }
+
         header {
             display: grid;
             grid-template-columns: 1fr auto;
@@ -54,8 +66,8 @@
 
         h1 {
             margin: 0;
-            font-size: clamp(1.8rem, 4vw, 3rem);
-            letter-spacing: 0;
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            letter-spacing: -0.01em;
             line-height: 1.15;
         }
 
@@ -68,10 +80,11 @@
             padding: 10px 14px;
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            background: white;
+            background: var(--panel);
             color: var(--accent);
             font-weight: 800;
             white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }
 
         .toolbar {
@@ -87,24 +100,29 @@
             border-radius: var(--radius);
             padding: 12px 14px;
             font-size: 1rem;
+            color: var(--text);
             outline: none;
-            background: white;
+            background: var(--panel);
         }
+
+        .search::placeholder { color: var(--muted); }
 
         .search:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+            box-shadow: 0 0 0 4px var(--primary-soft);
         }
 
         .clear-btn {
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            background: white;
+            background: var(--panel);
             color: var(--text);
             font-weight: 700;
             padding: 0 16px;
             cursor: pointer;
         }
+
+        .clear-btn:hover { border-color: var(--primary); }
 
         .book-list {
             display: grid;
@@ -124,6 +142,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius);
             box-shadow: 0 5px 18px rgba(13, 52, 46, 0.05);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .book-item:hover {
@@ -155,27 +174,29 @@
             align-items: center;
             justify-content: center;
             min-height: 38px;
-            padding: 0 12px;
+            padding: 0 14px;
             border-radius: var(--radius);
             border: 1px solid var(--primary);
             text-decoration: none;
             font-weight: 700;
             color: var(--primary);
-            background: white;
+            background: var(--panel);
         }
 
         .btn.primary {
-            color: white;
+            color: var(--btn-fg);
             background: var(--primary);
         }
 
+        .btn:hover { filter: brightness(0.96); }
+
         .empty {
             display: none;
-            padding: 18px;
+            padding: 20px;
             border: 1px dashed var(--border);
             border-radius: var(--radius);
             color: var(--muted);
-            background: white;
+            background: var(--panel);
         }
 
         @media (max-width: 720px) {
@@ -186,11 +207,15 @@
             .toolbar { flex-direction: column; }
             .clear-btn { min-height: 42px; }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
     </style>
 </head>
 <body>
     <main class="shell">
-        <a class="nav" href="/">返回首页</a>
+        <a class="nav" href="/">&larr; 返回首页</a>
 
         <header>
             <div>
@@ -201,11 +226,11 @@
         </header>
 
         <section class="toolbar" aria-label="书籍筛选">
-            <input id="searchInput" class="search" type="search" placeholder="搜索书名、作者或主题..." autocomplete="off" />
+            <input id="searchInput" class="search" type="search" placeholder="搜索书名、作者或主题..." autocomplete="off" aria-label="搜索书籍" />
             <button id="clearButton" class="clear-btn" type="button">清空</button>
         </section>
 
-        <ul id="bookList" class="book-list"></ul>
+        <ul id="bookList" class="book-list" aria-live="polite"></ul>
         <div id="emptyState" class="empty">没有找到匹配的书籍。</div>
     </main>
 
@@ -262,19 +287,43 @@
                 return haystack.includes(term);
             });
 
-            bookList.innerHTML = filtered.map(book => `
-                <li class="book-item">
-                    <div>
-                        <h2 class="book-title">${book.title}</h2>
-                        <p class="book-meta">${book.author} · ${book.topic}</p>
-                    </div>
-                    <div class="actions">
-                        <a class="btn primary" href="${encodeURI(book.file)}" target="_blank" rel="noopener">阅读</a>
-                        <a class="btn" href="${encodeURI(book.file)}" download>下载</a>
-                    </div>
-                </li>
-            `).join("");
+            const items = filtered.map(book => {
+                const li = document.createElement("li");
+                li.className = "book-item";
 
+                const info = document.createElement("div");
+                const title = document.createElement("h2");
+                title.className = "book-title";
+                title.textContent = book.title;
+
+                const meta = document.createElement("p");
+                meta.className = "book-meta";
+                meta.textContent = `${book.author} · ${book.topic}`;
+                info.append(title, meta);
+
+                const actions = document.createElement("div");
+                actions.className = "actions";
+
+                const encodedFile = encodeURI(book.file);
+                const readLink = document.createElement("a");
+                readLink.className = "btn primary";
+                readLink.href = encodedFile;
+                readLink.target = "_blank";
+                readLink.rel = "noopener";
+                readLink.textContent = "阅读";
+
+                const downloadLink = document.createElement("a");
+                downloadLink.className = "btn";
+                downloadLink.href = encodedFile;
+                downloadLink.setAttribute("download", "");
+                downloadLink.textContent = "下载";
+
+                actions.append(readLink, downloadLink);
+                li.append(info, actions);
+                return li;
+            });
+
+            bookList.replaceChildren(...items);
             visibleCount.textContent = filtered.length;
             emptyState.style.display = filtered.length ? "none" : "block";
         }
@@ -286,6 +335,16 @@
             renderBooks();
         });
         searchInput.addEventListener("input", renderBooks);
+        document.addEventListener("keydown", (event) => {
+            const activeEl = document.activeElement;
+            if (event.key === "/" && activeEl !== searchInput) {
+                event.preventDefault();
+                searchInput.focus();
+            } else if (event.key === "Escape" && activeEl === searchInput && searchInput.value) {
+                searchInput.value = "";
+                renderBooks();
+            }
+        });
         renderBooks();
     </script>
 </body>

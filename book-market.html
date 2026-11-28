@@ -3,38 +3,42 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+        try {
+            document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("bookmark_theme") ?? "light dark";
+        } catch (_) {}
+    </script>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description" content="个人收藏资源管理页面。" />
     <title>灵动收藏 | 个人资源中心</title>
     <style>
         :root {
-            --primary: #0f766e;
-            --primary-strong: #115e59;
-            --accent: #b45309;
-            --danger: #b91c1c;
-            --bg: #f7faf9;
-            --panel: #ffffff;
-            --panel-soft: #eef6f4;
-            --header: rgba(255, 255, 255, 0.92);
-            --text: #10201d;
-            --muted: #63736f;
-            --border: #dbe7e4;
-            --shadow: 0 16px 38px rgba(13, 52, 46, 0.10);
-            --radius: 8px;
-        }
+            color-scheme: light dark;
 
-        [data-theme="dark"] {
-            --primary: #2dd4bf;
-            --primary-strong: #5eead4;
-            --accent: #fbbf24;
-            --danger: #f87171;
-            --bg: #0f1720;
-            --panel: #17212b;
-            --panel-soft: #10201d;
-            --header: rgba(15, 23, 32, 0.92);
-            --text: #f8fafc;
-            --muted: #a8b3c1;
-            --border: #2a3948;
-            --shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+            &:has(> head > meta[name="color-scheme"][content="dark"]) {
+                color-scheme: dark;
+            }
+            &:has(> head > meta[name="color-scheme"][content="light"]) {
+                color-scheme: light;
+            }
+
+            --primary: light-dark(#0f766e, #2dd4bf);
+            --primary-strong: light-dark(#115e59, #5eead4);
+            --primary-soft: light-dark(rgba(15, 118, 110, 0.12), rgba(45, 212, 191, 0.14));
+            --accent: light-dark(#b45309, #fbbf24);
+            --danger: light-dark(#b91c1c, #f87171);
+            --bg: light-dark(#f7faf9, #0f1720);
+            --panel: light-dark(#ffffff, #17212b);
+            --panel-soft: light-dark(#eef6f4, #10201d);
+            --header: light-dark(rgba(255, 255, 255, 0.92), rgba(15, 23, 32, 0.92));
+            --text: light-dark(#10201d, #f8fafc);
+            --muted: light-dark(#586c68, #a8b3c1);
+            --border: light-dark(#dbe7e4, #2a3948);
+            --btn-fg: light-dark(#ffffff, #0b1413);
+            --shadow: light-dark(0 16px 38px rgba(13, 52, 46, 0.10), 0 16px 38px rgba(0, 0, 0, 0.35));
+            --radius: 10px;
+            accent-color: var(--primary);
         }
 
         * { box-sizing: border-box; }
@@ -49,6 +53,18 @@
 
         a { color: inherit; }
 
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+            border: 0;
+        }
+
         .auth {
             position: fixed;
             inset: 0;
@@ -60,7 +76,7 @@
             z-index: 20;
         }
 
-        .auth-card, .modal-card {
+        .auth-card {
             width: min(460px, 100%);
             background: var(--panel);
             border: 1px solid var(--border);
@@ -69,10 +85,9 @@
             padding: 24px;
         }
 
-        .auth-card h1, .modal-card h2 {
+        .auth-card h1 {
             margin: 0 0 8px;
             font-size: 1.55rem;
-            letter-spacing: 0;
         }
 
         .auth-card p {
@@ -80,7 +95,7 @@
             color: var(--muted);
         }
 
-        .app[hidden], .auth[hidden], .modal[hidden] { display: none; }
+        .app[hidden], .auth[hidden] { display: none; }
 
         header {
             position: sticky;
@@ -135,7 +150,7 @@
         textarea { resize: vertical; min-height: 100px; }
         input:focus, textarea:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+            box-shadow: 0 0 0 4px var(--primary-soft);
         }
 
         .search {
@@ -154,14 +169,14 @@
             background: var(--panel);
             color: var(--text);
             cursor: pointer;
-            font-weight: 800;
+            font-weight: 750;
             white-space: nowrap;
         }
 
         .btn.primary {
             border-color: var(--primary);
             background: var(--primary);
-            color: var(--bg);
+            color: var(--btn-fg);
         }
 
         .btn.danger {
@@ -172,10 +187,24 @@
         .btn.icon {
             width: 42px;
             padding: 0;
-            font-size: 1.1rem;
+        }
+
+        .btn.icon svg {
+            width: 18px;
+            height: 18px;
         }
 
         .btn:hover { filter: brightness(0.97); }
+
+        .theme-btn .icon-sun { display: none; }
+        .theme-btn .icon-moon { display: block; }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .icon-sun { display: block; }
+            :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .icon-moon { display: none; }
+        }
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-sun { display: block; }
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-moon { display: none; }
 
         .main {
             width: min(1280px, calc(100% - 32px));
@@ -208,6 +237,7 @@
             border-radius: var(--radius);
             background: var(--panel);
             box-shadow: 0 8px 24px rgba(13, 52, 46, 0.05);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .card:hover {
@@ -280,27 +310,49 @@
             color: var(--muted);
         }
 
-        .modal {
-            position: fixed;
-            inset: 0;
-            display: grid;
-            place-items: center;
-            padding: 20px;
+        /* Native modal <dialog> */
+        dialog.modal-dialog {
+            width: min(460px, calc(100% - 32px));
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--panel);
+            color: var(--text);
+            box-shadow: var(--shadow);
+            margin: auto;
+        }
+
+        dialog.modal-dialog h1 {
+            margin: 0 0 8px;
+            font-size: 1.4rem;
+        }
+
+        dialog.modal-dialog p {
+            margin: 0 0 18px;
+            color: var(--muted);
+        }
+
+        dialog:modal {
+            overscroll-behavior: contain;
+        }
+
+        dialog::backdrop {
+            overflow: hidden;
+            overscroll-behavior: contain;
             background: rgba(15, 23, 32, 0.62);
-            backdrop-filter: blur(10px);
-            z-index: 30;
+            backdrop-filter: blur(8px);
         }
 
         .form-grid {
             display: grid;
             gap: 14px;
-            margin-top: 18px;
+            margin-top: 16px;
         }
 
         label {
             display: grid;
             gap: 7px;
-            font-weight: 780;
+            font-weight: 750;
         }
 
         .form-actions {
@@ -321,7 +373,7 @@
             padding: 12px 18px;
             border-radius: var(--radius);
             background: #10201d;
-            color: white;
+            color: #ffffff;
             box-shadow: var(--shadow);
             transition: opacity 0.2s ease, transform 0.2s ease;
             z-index: 40;
@@ -347,16 +399,20 @@
             .btn.icon { flex-basis: 42px; }
             .form-actions { flex-direction: column-reverse; }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
     </style>
 </head>
-<body data-theme="light">
+<body>
     <section id="apiKeyModal" class="auth">
         <form class="auth-card" id="apiKeyForm">
             <h1>身份验证</h1>
             <p>输入管理密钥后加载个人收藏。密钥仅保存在当前浏览器。</p>
             <label>
                 管理密钥
-                <input type="password" id="apiKeyInput" placeholder="请输入密钥" autocomplete="current-password" required />
+                <input type="password" id="apiKeyInput" placeholder="请输入密钥" autocomplete="current-password" required autofocus />
             </label>
             <button class="btn primary" type="submit" style="width: 100%; margin-top: 16px;">进入收藏</button>
         </form>
@@ -365,11 +421,20 @@
     <div id="appWrapper" class="app" hidden>
         <header>
             <div class="header-inner">
-                <a class="home" href="/">返回首页</a>
+                <a class="home" href="/">&larr; 返回首页</a>
                 <div class="logo">灵动收藏</div>
                 <div class="controls">
-                    <input class="search" type="search" id="searchInput" placeholder="搜索标题、描述或网址..." autocomplete="off" />
-                    <button class="btn icon" id="themeToggle" type="button" title="切换主题" aria-label="切换主题">◐</button>
+                    <input class="search" type="search" id="searchInput" placeholder="搜索标题、描述或网址..." autocomplete="off" aria-label="搜索收藏" />
+                    <button class="btn icon theme-btn" id="themeToggle" type="button" title="切换主题" aria-label="切换主题">
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364-.707.707M6.343 17.657l-.707.707m12.728 0-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"></path>
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+                        </svg>
+                        <span class="sr-only icon-sun">切换到浅色主题</span>
+                        <span class="sr-only icon-moon">切换到深色主题</span>
+                    </button>
                     <button class="btn" id="refreshButton" type="button">刷新</button>
                     <button class="btn primary" id="addBtn" type="button">新增收藏</button>
                 </div>
@@ -387,14 +452,14 @@
         </main>
     </div>
 
-    <section id="bookmarkModal" class="modal" hidden>
-        <form class="modal-card" id="bookmarkForm">
-            <h2 id="modalTitle">新增收藏</h2>
+    <dialog id="bookmarkModal" class="modal-dialog" closedby="any" aria-labelledby="modalTitle">
+        <form id="bookmarkForm">
+            <h1 id="modalTitle">新增收藏</h1>
             <div class="form-grid">
                 <input type="hidden" id="editId" />
                 <label>
                     标题
-                    <input type="text" id="title" required placeholder="例如：GitHub 开源社区" />
+                    <input type="text" id="title" required placeholder="例如：GitHub 开源社区" autofocus />
                 </label>
                 <label>
                     网址
@@ -410,20 +475,40 @@
                 </div>
             </div>
         </form>
-    </section>
+    </dialog>
+
+    <dialog id="confirmDialog" class="modal-dialog" closedby="any" aria-labelledby="confirmTitle">
+        <h1 id="confirmTitle">确认删除</h1>
+        <p id="confirmMessage">确定删除该收藏吗？</p>
+        <form method="dialog" class="form-actions">
+            <button type="submit" value="cancel" class="btn" autofocus>取消</button>
+            <button type="submit" value="delete" class="btn danger">删除</button>
+        </form>
+    </dialog>
 
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
         const API_URL = "https://api.4416123.xyz/api/bookmark";
         const $ = id => document.getElementById(id);
+        const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+        const systemDarkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
         let apiKey = "";
         let bookmarks = [];
-        let lastDeleted = null;
+        let pendingDeleteId = null;
 
-        function setTheme(theme) {
-            document.body.dataset.theme = theme;
-            localStorage.setItem("bookmark_theme", theme);
+        function getStoredTheme() {
+            try {
+                const value = localStorage.getItem("bookmark_theme");
+                return value === "light" || value === "dark" ? value : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function applyColorScheme(value) {
+            colorSchemeMeta.content = value || "light dark";
         }
 
         function showToast(message, type = "info") {
@@ -436,25 +521,15 @@
             }, 2600);
         }
 
-        function escapeHtml(value = "") {
-            return String(value).replace(/[&<>"']/g, char => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                "\"": "&quot;",
-                "'": "&#39;"
-            }[char]));
-        }
-
         function normalizeUrl(value) {
             const raw = String(value || "").trim();
             if (!raw) return "";
             try {
                 return new URL(raw).toString();
-            } catch (error) {
+            } catch (_) {
                 try {
                     return new URL(`https://${raw}`).toString();
-                } catch (nestedError) {
+                } catch (_) {
                     return "";
                 }
             }
@@ -463,18 +538,21 @@
         function hostname(value) {
             try {
                 return new URL(value).hostname;
-            } catch (error) {
+            } catch (_) {
                 return "link";
             }
         }
 
         async function fetchBookmarks() {
             $("loadingState").hidden = false;
-            $("bookmarksGrid").innerHTML = "";
+            $("bookmarksGrid").replaceChildren();
             $("emptyState").hidden = true;
             $("resultInfo").textContent = "正在加载收藏...";
 
-            const response = await fetch(API_URL, { headers: { "x-api-key": apiKey } });
+            const response = await fetch(API_URL, {
+                headers: { "x-api-key": apiKey },
+                signal: AbortSignal.timeout(10000)
+            });
             if (!response.ok) throw new Error("密钥无效或服务暂时不可用。");
             const data = await response.json();
             bookmarks = Array.isArray(data) ? data : [];
@@ -500,6 +578,69 @@
             }
         }
 
+        function createBookmarkCard(bookmark) {
+            const safeUrl = normalizeUrl(bookmark.url);
+            const host = hostname(safeUrl);
+
+            const article = document.createElement("article");
+            article.className = "card";
+
+            const link = document.createElement("a");
+            link.className = "card-main";
+            link.href = safeUrl || "#";
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            const faviconBox = document.createElement("span");
+            faviconBox.className = "favicon-box";
+            faviconBox.setAttribute("aria-hidden", "true");
+
+            if (safeUrl) {
+                const img = document.createElement("img");
+                img.className = "favicon";
+                img.src = `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(host)}`;
+                img.alt = "";
+                img.loading = "lazy";
+                faviconBox.appendChild(img);
+            } else {
+                faviconBox.textContent = "URL";
+            }
+
+            const body = document.createElement("span");
+
+            const title = document.createElement("h2");
+            title.textContent = bookmark.title || "未命名收藏";
+
+            const desc = document.createElement("p");
+            desc.textContent = bookmark.description || "暂无简介";
+
+            const urlSpan = document.createElement("span");
+            urlSpan.className = "url";
+            urlSpan.textContent = host;
+
+            body.append(title, desc, urlSpan);
+            link.append(faviconBox, body);
+
+            const actions = document.createElement("div");
+            actions.className = "card-actions";
+
+            const editBtn = document.createElement("button");
+            editBtn.className = "btn";
+            editBtn.type = "button";
+            editBtn.dataset.edit = bookmark.id;
+            editBtn.textContent = "编辑";
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "btn danger";
+            deleteBtn.type = "button";
+            deleteBtn.dataset.delete = bookmark.id;
+            deleteBtn.textContent = "删除";
+
+            actions.append(editBtn, deleteBtn);
+            article.append(link, actions);
+            return article;
+        }
+
         function render() {
             const term = $("searchInput").value.trim().toLowerCase();
             const filtered = bookmarks.filter(bookmark => {
@@ -507,29 +648,8 @@
                 return haystack.includes(term);
             });
 
-            $("bookmarksGrid").innerHTML = filtered.map(bookmark => {
-                const safeUrl = normalizeUrl(bookmark.url);
-                const host = hostname(safeUrl);
-                const favicon = safeUrl ? `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(host)}` : "";
-                return `
-                    <article class="card">
-                        <a class="card-main" href="${escapeHtml(safeUrl || "#")}" target="_blank" rel="noopener">
-                            <span class="favicon-box" aria-hidden="true">
-                                ${favicon ? `<img class="favicon" src="${favicon}" alt="" loading="lazy" />` : "URL"}
-                            </span>
-                            <span>
-                                <h2>${escapeHtml(bookmark.title || "未命名收藏")}</h2>
-                                <p>${escapeHtml(bookmark.description || "暂无简介")}</p>
-                                <span class="url">${escapeHtml(host)}</span>
-                            </span>
-                        </a>
-                        <div class="card-actions">
-                            <button class="btn" type="button" data-edit="${bookmark.id}">编辑</button>
-                            <button class="btn danger" type="button" data-delete="${bookmark.id}">删除</button>
-                        </div>
-                    </article>
-                `;
-            }).join("");
+            const cards = filtered.map(createBookmarkCard);
+            $("bookmarksGrid").replaceChildren(...cards);
 
             $("loadingState").hidden = true;
             $("emptyState").hidden = filtered.length > 0;
@@ -540,7 +660,8 @@
             const response = await fetch(API_URL, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "x-api-key": apiKey },
-                body: JSON.stringify(bookmarks)
+                body: JSON.stringify(bookmarks),
+                signal: AbortSignal.timeout(10000)
             });
             if (!response.ok) throw new Error("同步失败，请检查网络或密钥。");
             showToast(message);
@@ -552,40 +673,100 @@
             $("title").value = bookmark ? bookmark.title || "" : "";
             $("url").value = bookmark ? bookmark.url || "" : "";
             $("description").value = bookmark ? bookmark.description || "" : "";
-            $("bookmarkModal").hidden = false;
+            $("bookmarkModal").showModal();
             $("title").focus();
         }
 
         function closeModal() {
-            $("bookmarkModal").hidden = true;
+            const modal = $("bookmarkModal");
+            if (modal.open) modal.close();
             $("bookmarkForm").reset();
             $("editId").value = "";
         }
 
-        async function deleteBookmark(id) {
+        function requestDeleteBookmark(id) {
             const target = bookmarks.find(item => String(item.id) === String(id));
             if (!target) return;
-            if (!confirm(`确定删除「${target.title || "未命名收藏"}」吗？`)) return;
+            pendingDeleteId = id;
+            $("confirmMessage").textContent = `确定删除「${target.title || "未命名收藏"}」吗？此操作无法撤销。`;
+            $("confirmDialog").showModal();
+        }
 
-            lastDeleted = target;
+        async function executeDeleteBookmark(id) {
+            const target = bookmarks.find(item => String(item.id) === String(id));
+            if (!target) return;
+
             bookmarks = bookmarks.filter(item => String(item.id) !== String(id));
             render();
             try {
                 await sync("收藏已删除。");
             } catch (error) {
-                bookmarks.unshift(lastDeleted);
+                bookmarks.unshift(target);
                 render();
                 showToast(error.message, "error");
             }
         }
 
+        // Light-dismiss fallback for browsers without <dialog closedby="any">
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+            const outside = (e, dialog) => {
+                const r = dialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+                let pressedOutside = false;
+                dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, dialog); });
+                dialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+            }
+        }
+
+        $("confirmDialog").addEventListener("close", () => {
+            const dialog = $("confirmDialog");
+            const result = dialog.returnValue;
+            dialog.returnValue = "";
+            if (result === "delete" && pendingDeleteId !== null) {
+                const id = pendingDeleteId;
+                pendingDeleteId = null;
+                executeDeleteBookmark(id);
+            } else {
+                pendingDeleteId = null;
+            }
+        });
+
+        $("bookmarkModal").addEventListener("close", () => {
+            $("bookmarkForm").reset();
+            $("editId").value = "";
+        });
+
         $("apiKeyForm").addEventListener("submit", event => {
             event.preventDefault();
             initApp($("apiKeyInput").value);
         });
+
         $("themeToggle").addEventListener("click", () => {
-            setTheme(document.body.dataset.theme === "dark" ? "light" : "dark");
+            const systemScheme = systemDarkMedia.matches ? "dark" : "light";
+            const currentScheme = getStoredTheme() ?? systemScheme;
+            const targetScheme = currentScheme === "dark" ? "light" : "dark";
+
+            try {
+                if (targetScheme === systemScheme) {
+                    localStorage.removeItem("bookmark_theme");
+                    applyColorScheme("light dark");
+                } else {
+                    localStorage.setItem("bookmark_theme", targetScheme);
+                    applyColorScheme(targetScheme);
+                }
+            } catch (_) {
+                applyColorScheme(targetScheme);
+            }
         });
+
+        window.addEventListener("storage", (event) => {
+            if (event.key === "bookmark_theme") {
+                applyColorScheme(event.newValue || "light dark");
+            }
+        });
+
         $("refreshButton").addEventListener("click", async () => {
             try {
                 await fetchBookmarks();
@@ -594,11 +775,10 @@
                 showToast(error.message, "error");
             }
         });
+
         $("addBtn").addEventListener("click", () => openModal("add"));
         $("cancelButton").addEventListener("click", closeModal);
-        $("bookmarkModal").addEventListener("click", event => {
-            if (event.target === $("bookmarkModal")) closeModal();
-        });
+
         $("bookmarksGrid").addEventListener("click", event => {
             const editButton = event.target.closest("[data-edit]");
             const deleteButton = event.target.closest("[data-delete]");
@@ -606,8 +786,9 @@
                 const bookmark = bookmarks.find(item => String(item.id) === String(editButton.dataset.edit));
                 if (bookmark) openModal("edit", bookmark);
             }
-            if (deleteButton) deleteBookmark(deleteButton.dataset.delete);
+            if (deleteButton) requestDeleteBookmark(deleteButton.dataset.delete);
         });
+
         $("bookmarkForm").addEventListener("submit", async event => {
             event.preventDefault();
             const safeUrl = normalizeUrl($("url").value);
@@ -638,6 +819,7 @@
                 showToast(error.message, "error");
             }
         });
+
         $("searchInput").addEventListener("input", render);
         $("logoutButton").addEventListener("click", () => {
             localStorage.removeItem("bookmark_key");
@@ -649,7 +831,6 @@
             $("apiKeyInput").focus();
         });
 
-        setTheme(localStorage.getItem("bookmark_theme") || "light");
         const savedKey = localStorage.getItem("bookmark_key");
         if (savedKey) {
             $("apiKeyInput").value = savedKey;

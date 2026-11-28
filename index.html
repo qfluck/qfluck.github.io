@@ -2,60 +2,47 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="个人工具、开发组件、收藏资源与阅读资料导航入口。" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+        try {
+            document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("portal_theme") ?? "light dark";
+        } catch (_) {}
+    </script>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="description" content="个人工具、收藏资源与阅读资料导航入口。" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <title>个人门户 | 工具与资源导航</title>
-    <script>
-        (function () {
-            try {
-                const saved = localStorage.getItem("portal_theme");
-                const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-                const theme = saved || (prefersDark ? "dark" : "light");
-                document.documentElement.setAttribute("data-theme", theme);
-            } catch (_) {}
-        })();
-    </script>
     <style>
         :root {
-            --primary: #0f766e;
-            --primary-strong: #115e59;
-            --primary-soft: rgba(15, 118, 110, 0.10);
-            --accent: #b45309;
-            --accent-soft: rgba(180, 83, 9, 0.10);
-            --bg: #f6faf9;
-            --panel: rgba(255, 255, 255, 0.88);
-            --panel-solid: #ffffff;
-            --panel-muted: #ebf4f2;
-            --text: #0f201d;
-            --muted: #586c68;
-            --border: #d8e5e2;
-            --border-strong: #b9d1cb;
-            --shadow-sm: 0 4px 14px rgba(13, 52, 46, 0.05);
-            --shadow: 0 18px 40px rgba(13, 52, 46, 0.11);
+            color-scheme: light dark;
+
+            &:has(> head > meta[name="color-scheme"][content="dark"]) {
+                color-scheme: dark;
+            }
+            &:has(> head > meta[name="color-scheme"][content="light"]) {
+                color-scheme: light;
+            }
+
+            --primary: light-dark(#0f766e, #2dd4bf);
+            --primary-strong: light-dark(#115e59, #5eead4);
+            --primary-soft: light-dark(rgba(15, 118, 110, 0.10), rgba(45, 212, 191, 0.14));
+            --accent: light-dark(#b45309, #fbbf24);
+            --accent-soft: light-dark(rgba(180, 83, 9, 0.10), rgba(251, 191, 36, 0.14));
+            --bg: light-dark(#f6faf9, #0b1413);
+            --panel: light-dark(rgba(255, 255, 255, 0.88), rgba(17, 29, 27, 0.86));
+            --panel-solid: light-dark(#ffffff, #111d1b);
+            --panel-muted: light-dark(#ebf4f2, #182a27);
+            --text: light-dark(#0f201d, #e6f2ef);
+            --muted: light-dark(#586c68, #93aba6);
+            --border: light-dark(#d8e5e2, #233834);
+            --border-strong: light-dark(#b9d1cb, #32514b);
+            --mark-fg: light-dark(#ffffff, #06211e);
+            --shadow-sm: light-dark(0 4px 14px rgba(13, 52, 46, 0.05), 0 6px 18px rgba(0, 0, 0, 0.25));
+            --shadow: light-dark(0 18px 40px rgba(13, 52, 46, 0.11), 0 20px 44px rgba(0, 0, 0, 0.42));
             --radius: 12px;
             --radius-sm: 8px;
-            color-scheme: light;
-        }
-
-        [data-theme="dark"] {
-            --primary: #2dd4bf;
-            --primary-strong: #5eead4;
-            --primary-soft: rgba(45, 212, 191, 0.14);
-            --accent: #fbbf24;
-            --accent-soft: rgba(251, 191, 36, 0.14);
-            --bg: #0b1413;
-            --panel: rgba(17, 29, 27, 0.86);
-            --panel-solid: #111d1b;
-            --panel-muted: #182a27;
-            --text: #e6f2ef;
-            --muted: #93aba6;
-            --border: #233834;
-            --border-strong: #32514b;
-            --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.25);
-            --shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
-            color-scheme: dark;
+            accent-color: var(--primary);
         }
 
         * { box-sizing: border-box; }
@@ -70,10 +57,21 @@
                 radial-gradient(700px 420px at 95% 5%, var(--accent-soft), transparent 55%),
                 var(--bg);
             line-height: 1.6;
-            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         a { color: inherit; }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+            border: 0;
+        }
 
         .shell {
             width: min(1140px, calc(100% - 32px));
@@ -81,7 +79,6 @@
             padding: 32px 0 48px;
         }
 
-        /* Header */
         .topbar {
             display: flex;
             align-items: flex-start;
@@ -105,14 +102,10 @@
             height: 48px;
             border-radius: var(--radius);
             background: linear-gradient(135deg, var(--primary), #0d9488);
-            color: #ffffff;
+            color: var(--mark-fg);
             font-size: 1.25rem;
             font-weight: 800;
             box-shadow: 0 8px 20px rgba(15, 118, 110, 0.24);
-        }
-
-        [data-theme="dark"] .mark {
-            color: #06211e;
         }
 
         h1 {
@@ -161,7 +154,7 @@
             color: var(--text);
             cursor: pointer;
             box-shadow: var(--shadow-sm);
-            transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+            transition: border-color 0.2s ease, transform 0.2s ease;
         }
 
         .theme-btn:hover,
@@ -176,7 +169,17 @@
             height: 19px;
         }
 
-        /* Toolbar: Search + Category Filters */
+        /* Show sun icon when currently dark (action: switch to light) and moon when light */
+        .theme-btn .icon-sun { display: none; }
+        .theme-btn .icon-moon { display: block; }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .icon-sun { display: block; }
+            :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .icon-moon { display: none; }
+        }
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-sun { display: block; }
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-moon { display: none; }
+
         .toolbar {
             display: flex;
             flex-direction: column;
@@ -222,9 +225,7 @@
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .search::placeholder {
-            color: var(--muted);
-        }
+        .search::placeholder { color: var(--muted); }
 
         .search:focus {
             border-color: var(--primary);
@@ -284,20 +285,15 @@
         .filter-btn.active {
             background: var(--primary);
             border-color: var(--primary);
-            color: #ffffff;
-        }
-
-        [data-theme="dark"] .filter-btn.active {
-            color: #06211e;
+            color: var(--mark-fg);
         }
 
         .filter-count {
             font-size: 0.76rem;
-            opacity: 0.8;
+            opacity: 0.82;
             font-variant-numeric: tabular-nums;
         }
 
-        /* Card Grid */
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
@@ -348,17 +344,10 @@
 
         .card:hover .icon {
             background: var(--primary);
-            color: #ffffff;
+            color: var(--mark-fg);
         }
 
-        [data-theme="dark"] .card:hover .icon {
-            color: #06211e;
-        }
-
-        .icon svg {
-            width: 22px;
-            height: 22px;
-        }
+        .icon svg { width: 22px; height: 22px; }
 
         .badges {
             display: flex;
@@ -409,7 +398,7 @@
             color: var(--muted);
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
             font-size: 0.78rem;
-            opacity: 0.8;
+            opacity: 0.82;
         }
 
         .go {
@@ -426,11 +415,8 @@
             transition: transform 0.2s ease;
         }
 
-        .card:hover .go svg {
-            transform: translateX(3px);
-        }
+        .card:hover .go svg { transform: translateX(3px); }
 
-        /* Empty state */
         .empty {
             display: none;
             margin: 22px 0;
@@ -442,9 +428,7 @@
             background: var(--panel);
         }
 
-        .empty p {
-            margin: 0 0 14px;
-        }
+        .empty p { margin: 0 0 14px; }
 
         .reset-btn {
             padding: 8px 16px;
@@ -462,7 +446,6 @@
             background: var(--primary-soft);
         }
 
-        /* Footer */
         footer {
             display: flex;
             align-items: center;
@@ -488,9 +471,7 @@
             transition: color 0.15s ease;
         }
 
-        .footer-links a:hover {
-            color: var(--primary-strong);
-        }
+        .footer-links a:hover { color: var(--primary-strong); }
 
         @media (max-width: 720px) {
             .shell { width: min(100% - 24px, 1140px); padding-top: 20px; }
@@ -518,13 +499,20 @@
                     <div class="mark" aria-hidden="true">Q</div>
                     <div>
                         <h1 id="greeting">个人门户</h1>
-                        <p class="subtitle">集中访问常用工具、前端组件、演示项目、收藏资源与阅读资料。</p>
+                        <p class="subtitle">集中访问常用工具、个人收藏与本地阅读资料。</p>
                     </div>
                 </div>
                 <div class="header-actions">
                     <time class="time-badge" id="datetime">正在加载时间...</time>
                     <button class="theme-btn" id="themeToggle" type="button" aria-label="切换深浅主题" title="切换深浅主题">
-                        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364-.707.707M6.343 17.657l-.707.707m12.728 0-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"></path>
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+                        </svg>
+                        <span class="sr-only icon-sun">切换到浅色主题</span>
+                        <span class="sr-only icon-moon">切换到深色主题</span>
                     </button>
                 </div>
             </div>
@@ -536,7 +524,7 @@
                             <circle cx="11" cy="11" r="8"></circle>
                             <path d="m21 21-4.3-4.3"></path>
                         </svg>
-                        <input class="search" id="searchInput" type="search" placeholder="搜索工具、组件或资源..." autocomplete="off" aria-label="搜索工具或资源" />
+                        <input class="search" id="searchInput" type="search" placeholder="搜索工具、收藏或书籍..." autocomplete="off" aria-label="搜索工具或资源" />
                         <span class="kbd-hint" aria-hidden="true">/</span>
                     </div>
                     <div class="result-meta" id="resultMeta" aria-live="polite"></div>
@@ -557,7 +545,6 @@
             <span>&copy; <span id="currentYear"></span> qfluck.github.io &middot; 个人门户</span>
             <div class="footer-links">
                 <a href="https://github.com/qfluck/qfluck.github.io" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
-                <a href="/CODE_FUNCTIONS.md">功能文档</a>
             </div>
         </footer>
     </div>
@@ -571,22 +558,6 @@
                 description: "在浏览器本地完成 AES / DES / TripleDES / RC4 等文本加解密、密钥强度检查与快速复制。",
                 keywords: "encrypt crypto aes des tripledes rc4 加密 解密 安全",
                 icon: "lock"
-            },
-            {
-                href: "/VO.html",
-                title: "JSON 实体类生成器",
-                tag: "开发",
-                description: "将 JSON 样例转换为 TypeScript、Java、Python 或 C# 数据结构，支持嵌套拆分子类。",
-                keywords: "json entity class typescript java python csharp vo 代码生成",
-                icon: "code"
-            },
-            {
-                href: "/v-table/index.html",
-                title: "原生虚拟表格",
-                tag: "开发",
-                description: "零依赖原生 Table 虚拟滚动演示，支持 5 万条数据流畅渲染、多级表头与固定列。",
-                keywords: "table virtual scroll 虚拟表格 大数据 多级表头 固定列",
-                icon: "table"
             },
             {
                 href: "/book-market.html",
@@ -605,31 +576,20 @@
                 icon: "book"
             },
             {
-                href: "/nuclear-fission.html",
-                title: "核裂变链式反应演示",
-                tag: "演示",
-                description: "交互式物理教学动画，直观展示中子轰击原子核与链式反应控制过程。",
-                keywords: "nuclear fission physics animation 核裂变 链式反应 物理 教学",
-                icon: "atom"
-            },
-            {
-                href: "/sudoku.html",
-                title: "数独游戏",
-                tag: "游戏",
-                description: "在线数独益智游戏，支持多种难度级别、笔记标记与自动检查功能。",
-                keywords: "sudoku game puzzle 数独 游戏 益智",
-                icon: "game"
+                href: "/jiachao.txt",
+                title: "订阅文本",
+                tag: "文本",
+                description: "查看站点提供的纯文本订阅配置资源。",
+                keywords: "txt subscribe 订阅 文本",
+                icon: "file"
             }
         ];
 
         const iconPaths = {
             lock: "M7 10V7a5 5 0 0 1 10 0v3m-9 0h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z",
-            code: "m9 18-6-6 6-6m6 0 6 6-6 6",
-            table: "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm0 5h18M9 3v18",
             bookmark: "M6 4h12v17l-6-4-6 4V4Z",
             book: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Zm0 0v16",
-            atom: "M12 12h.01M19.07 4.93a10 10 0 0 1-14.14 14.14M4.93 4.93a10 10 0 0 1 14.14 14.14",
-            game: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 3h6m-3-3v6"
+            file: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Zm0 0v6h6"
         };
 
         const cardContainer = document.getElementById("cardContainer");
@@ -639,10 +599,24 @@
         const resultMeta = document.getElementById("resultMeta");
         const resetBtn = document.getElementById("resetBtn");
         const themeToggle = document.getElementById("themeToggle");
-        const themeIcon = document.getElementById("themeIcon");
+        const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+        const systemDarkMedia = window.matchMedia("(prefers-color-scheme: dark)");
 
         let activeTag = "全部";
         let lastGreeting = "";
+
+        function getStoredTheme() {
+            try {
+                const value = localStorage.getItem("portal_theme");
+                return value === "light" || value === "dark" ? value : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function applyColorScheme(value) {
+            colorSchemeMeta.content = value || "light dark";
+        }
 
         function getRecentHref() {
             try {
@@ -681,9 +655,7 @@
             }, {});
 
             const tags = ["全部", ...Object.keys(counts)];
-            filterContainer.replaceChildren();
-
-            tags.forEach(tag => {
+            const buttons = tags.map(tag => {
                 const btn = document.createElement("button");
                 btn.type = "button";
                 btn.className = "filter-btn" + (activeTag === tag ? " active" : "");
@@ -703,8 +675,10 @@
                     renderCards();
                 });
 
-                filterContainer.appendChild(btn);
+                return btn;
             });
+
+            filterContainer.replaceChildren(...buttons);
         }
 
         function renderCards() {
@@ -719,9 +693,7 @@
                 return haystack.includes(term);
             });
 
-            cardContainer.replaceChildren();
-
-            filtered.forEach(card => {
+            const nodes = filtered.map(card => {
                 const link = document.createElement("a");
                 link.className = "card";
                 link.href = card.href;
@@ -733,7 +705,7 @@
                 const iconWrap = document.createElement("span");
                 iconWrap.className = "icon";
                 iconWrap.setAttribute("aria-hidden", "true");
-                iconWrap.appendChild(buildSvg(iconPaths[card.icon] || iconPaths.code));
+                iconWrap.appendChild(buildSvg(iconPaths[card.icon] || iconPaths.file));
 
                 const badges = document.createElement("div");
                 badges.className = "badges";
@@ -772,9 +744,10 @@
 
                 foot.append(pathHint, go);
                 link.append(top, title, desc, foot);
-                cardContainer.appendChild(link);
+                return link;
             });
 
+            cardContainer.replaceChildren(...nodes);
             resultMeta.textContent = `显示 ${filtered.length} / ${cards.length} 项`;
             emptyState.style.display = filtered.length ? "none" : "block";
         }
@@ -802,27 +775,28 @@
             document.getElementById("currentYear").textContent = now.getFullYear();
         }
 
-        function syncThemeIcon() {
-            const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-            const d = isDark
-                ? "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364-.707.707M6.343 17.657l-.707.707m12.728 0-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
-                : "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z";
-            themeIcon.replaceChildren();
-            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            path.setAttribute("d", d);
-            themeIcon.appendChild(path);
-            themeToggle.setAttribute("aria-label", isDark ? "切换到浅色主题" : "切换到深色主题");
-            themeToggle.setAttribute("title", isDark ? "切换到浅色主题" : "切换到深色主题");
-        }
-
         themeToggle.addEventListener("click", () => {
-            const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-            const next = current === "dark" ? "light" : "dark";
-            document.documentElement.setAttribute("data-theme", next);
+            const systemScheme = systemDarkMedia.matches ? "dark" : "light";
+            const currentScheme = getStoredTheme() ?? systemScheme;
+            const targetScheme = currentScheme === "dark" ? "light" : "dark";
+
             try {
-                localStorage.setItem("portal_theme", next);
-            } catch (_) {}
-            syncThemeIcon();
+                if (targetScheme === systemScheme) {
+                    localStorage.removeItem("portal_theme");
+                    applyColorScheme("light dark");
+                } else {
+                    localStorage.setItem("portal_theme", targetScheme);
+                    applyColorScheme(targetScheme);
+                }
+            } catch (_) {
+                applyColorScheme(targetScheme);
+            }
+        });
+
+        window.addEventListener("storage", (event) => {
+            if (event.key === "portal_theme") {
+                applyColorScheme(event.newValue || "light dark");
+            }
         });
 
         resetBtn.addEventListener("click", () => {
@@ -849,7 +823,6 @@
             }
         });
 
-        syncThemeIcon();
         renderFilters();
         renderCards();
         updateTime();

@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta name="description" content="基于浏览器原生 Web Crypto API 的本地对称加密与解密工具。" />
+    <meta name="description" content="浏览器本地对称加密与解密工具。" />
     <title>对称加密工具 | 本地处理</title>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.js"
+        integrity="sha384-FUX7p/8KyhmpTt6AIH5uP6iqMXn8CXWI+CS5ENQdwOq6DxzbrGEB7ytb9HA8IyuO"
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"
+    ></script>
     <style>
         :root {
             color-scheme: light dark;
@@ -72,9 +78,10 @@
 
         .nav:hover { text-decoration: underline; }
 
-        .bar-meta {
+        .bar-title {
             color: var(--muted);
-            font-size: 0.84rem;
+            font-size: 0.86rem;
+            font-weight: 500;
         }
 
         .shell {
@@ -92,8 +99,15 @@
         }
 
         header {
-            padding: 32px 32px 24px;
+            padding: 34px 32px 26px;
             border-bottom: 1px solid var(--border);
+        }
+
+        .eyebrow {
+            margin: 0 0 6px;
+            color: var(--primary);
+            font-size: 0.82rem;
+            font-weight: 600;
         }
 
         h1 {
@@ -108,14 +122,13 @@
             margin: 10px 0 0;
             color: var(--muted);
             font-size: 0.98rem;
-            max-width: 68ch;
         }
 
         .content { padding: 28px 32px 32px; }
 
         .settings {
             display: grid;
-            grid-template-columns: minmax(220px, 1fr) 210px auto;
+            grid-template-columns: minmax(220px, 1fr) 190px auto;
             gap: 14px;
             align-items: start;
             margin-bottom: 24px;
@@ -250,7 +263,6 @@
         }
         .btn:hover, .ghost-btn:hover { filter: brightness(0.95); }
         .btn:active, .ghost-btn:active { transform: scale(0.98); }
-        .btn:disabled { opacity: 0.6; cursor: wait; }
 
         .stats {
             display: flex;
@@ -310,15 +322,16 @@
     <nav class="global-bar" aria-label="顶部导航">
         <div class="global-bar-inner">
             <a class="nav" href="/">&larr; 返回个人门户</a>
-            <span class="bar-meta">浏览器原生 Web Crypto</span>
+            <span class="bar-title">Local Crypto Utility</span>
         </div>
     </nav>
 
     <main class="shell">
         <section class="panel">
             <header>
+                <p class="eyebrow">Client-Side Security</p>
                 <h1>对称加密工具</h1>
-                <p class="desc">使用浏览器内置 Web Crypto API（PBKDF2 + AES-256）在本地完成加解密，无需加载外部脚本，文本与密钥均不离开当前设备。</p>
+                <p class="desc">文本仅在当前浏览器本地处理，不会上传到任何服务器。默认推荐使用 AES。</p>
             </header>
 
             <div class="content">
@@ -335,8 +348,11 @@
                     <div class="field">
                         <label for="algo">算法</label>
                         <select id="algo">
-                            <option value="AES-GCM">AES-256-GCM（推荐）</option>
-                            <option value="AES-CBC">AES-256-CBC</option>
+                            <option value="AES">AES（推荐）</option>
+                            <option value="TripleDES">TripleDES</option>
+                            <option value="DES">DES（兼容旧数据）</option>
+                            <option value="Rabbit">Rabbit</option>
+                            <option value="RC4">RC4（兼容旧数据）</option>
                         </select>
                     </div>
 
@@ -364,7 +380,7 @@
                             <label for="cipher">密文</label>
                             <button class="copy-btn" type="button" data-copy="cipher">复制</button>
                         </div>
-                        <textarea id="cipher" placeholder="这里显示 Base64 密文，也可以粘贴密文后解密。"></textarea>
+                        <textarea id="cipher" placeholder="这里显示加密结果，也可以粘贴密文后解密。"></textarea>
                         <div class="stats"><span id="cipherCount">0 字符</span><span>输出区</span></div>
                     </div>
                 </section>
@@ -381,21 +397,6 @@
         const plainEl = $("plain");
         const cipherEl = $("cipher");
         const toastEl = $("toast");
-        const encryptBtn = $("encryptButton");
-        const decryptBtn = $("decryptButton");
-
-        const encoder = new TextEncoder();
-        const decoder = new TextDecoder("utf-8", { fatal: true });
-        const PBKDF2_ITERATIONS = 100000;
-        const FORMAT_VERSION = 1;
-        const ALGO_MAP = {
-            "AES-GCM": { id: 1, ivLength: 12 },
-            "AES-CBC": { id: 2, ivLength: 16 }
-        };
-        const ALGO_BY_ID = {
-            1: "AES-GCM",
-            2: "AES-CBC"
-        };
 
         function showToast(message, type = "info") {
             toastEl.textContent = message;
@@ -421,96 +422,9 @@
             $("keyHint").textContent = hint;
         }
 
-        function bytesToBase64(bytes) {
-            let binary = "";
-            const chunkSize = 0x8000;
-            for (let i = 0; i < bytes.length; i += chunkSize) {
-                binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-            }
-            return btoa(binary);
-        }
-
-        function base64ToBytes(base64) {
-            const binary = atob(base64.replace(/\s+/g, ""));
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) {
-                bytes[i] = binary.charCodeAt(i);
-            }
-            return bytes;
-        }
-
-        async function deriveKey(passphrase, salt, algoName) {
-            const keyMaterial = await crypto.subtle.importKey(
-                "raw",
-                encoder.encode(passphrase),
-                "PBKDF2",
-                false,
-                ["deriveKey"]
-            );
-            return crypto.subtle.deriveKey(
-                {
-                    name: "PBKDF2",
-                    salt,
-                    iterations: PBKDF2_ITERATIONS,
-                    hash: "SHA-256"
-                },
-                keyMaterial,
-                { name: algoName, length: 256 },
-                false,
-                ["encrypt", "decrypt"]
-            );
-        }
-
-        async function encryptText(plaintext, passphrase, algoName) {
-            const meta = ALGO_MAP[algoName];
-            const salt = crypto.getRandomValues(new Uint8Array(16));
-            const iv = crypto.getRandomValues(new Uint8Array(meta.ivLength));
-            const key = await deriveKey(passphrase, salt, algoName);
-            const encrypted = await crypto.subtle.encrypt(
-                { name: algoName, iv },
-                key,
-                encoder.encode(plaintext)
-            );
-            const cipherBytes = new Uint8Array(encrypted);
-            const payload = new Uint8Array(2 + salt.length + iv.length + cipherBytes.length);
-            payload[0] = FORMAT_VERSION;
-            payload[1] = meta.id;
-            payload.set(salt, 2);
-            payload.set(iv, 2 + salt.length);
-            payload.set(cipherBytes, 2 + salt.length + iv.length);
-            return bytesToBase64(payload);
-        }
-
-        async function decryptText(base64Payload, passphrase) {
-            const payload = base64ToBytes(base64Payload);
-            if (payload.length < 20 || payload[0] !== FORMAT_VERSION) {
-                throw new Error("密文格式无效");
-            }
-            const algoName = ALGO_BY_ID[payload[1]];
-            if (!algoName) {
-                throw new Error("不支持的加密算法标识");
-            }
-            const meta = ALGO_MAP[algoName];
-            const headerLen = 2 + 16 + meta.ivLength;
-            if (payload.length <= headerLen) {
-                throw new Error("密文数据不完整");
-            }
-            const salt = payload.subarray(2, 18);
-            const iv = payload.subarray(18, headerLen);
-            const cipherBytes = payload.subarray(headerLen);
-            const key = await deriveKey(passphrase, salt, algoName);
-            const decrypted = await crypto.subtle.decrypt(
-                { name: algoName, iv },
-                key,
-                cipherBytes
-            );
-            algoEl.value = algoName;
-            return decoder.decode(new Uint8Array(decrypted));
-        }
-
         function requireReady(target) {
-            if (!window.isSecureContext || !window.crypto?.subtle) {
-                showToast("当前环境不支持 Web Crypto API，请通过 HTTPS 或 localhost 访问。", "error");
+            if (!window.CryptoJS) {
+                showToast("CryptoJS 未加载，请检查网络或刷新页面。", "error");
                 return false;
             }
             if (!keyEl.value.trim()) {
@@ -526,26 +440,23 @@
             return true;
         }
 
-        async function processText(mode) {
+        function processText(mode) {
             const algo = algoEl.value;
-            encryptBtn.disabled = true;
-            decryptBtn.disabled = true;
             try {
                 if (mode === "encrypt") {
                     if (!requireReady(plainEl)) return;
-                    cipherEl.value = await encryptText(plainEl.value, keyEl.value, algo);
+                    cipherEl.value = CryptoJS[algo].encrypt(plainEl.value, keyEl.value).toString();
                     showToast(`已使用 ${algo} 加密。`);
                 } else {
                     if (!requireReady(cipherEl)) return;
-                    plainEl.value = await decryptText(cipherEl.value.trim(), keyEl.value);
-                    showToast(`已使用 ${algoEl.value} 解密。`);
+                    const decrypted = CryptoJS[algo].decrypt(cipherEl.value.trim(), keyEl.value).toString(CryptoJS.enc.Utf8);
+                    if (!decrypted) throw new Error("empty result");
+                    plainEl.value = decrypted;
+                    showToast(`已使用 ${algo} 解密。`);
                 }
                 updateStats();
             } catch (error) {
-                showToast("操作失败，请检查密钥或密文格式。", "error");
-            } finally {
-                encryptBtn.disabled = false;
-                decryptBtn.disabled = false;
+                showToast("操作失败，请检查密钥、算法或密文格式。", "error");
             }
         }
 
@@ -561,12 +472,12 @@
                 showToast("已复制到剪贴板。");
             } catch (error) {
                 target.select();
-                showToast("自动复制受限，已选中文本，请按 Ctrl+C 复制。", "warn");
+                showToast("自动复制受限，已为你选中文本，请按 Ctrl+C 复制。", "warn");
             }
         }
 
-        encryptBtn.addEventListener("click", () => processText("encrypt"));
-        decryptBtn.addEventListener("click", () => processText("decrypt"));
+        $("encryptButton").addEventListener("click", () => processText("encrypt"));
+        $("decryptButton").addEventListener("click", () => processText("decrypt"));
         $("clearButton").addEventListener("click", () => {
             plainEl.value = "";
             cipherEl.value = "";

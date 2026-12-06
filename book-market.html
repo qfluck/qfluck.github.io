@@ -274,23 +274,17 @@
             text-decoration: none;
         }
 
-        .favicon-box {
+        .monogram {
             display: grid;
             place-items: center;
             width: 46px;
             height: 46px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            background: var(--panel-soft);
-            color: var(--primary);
-            font-size: 0.78rem;
+            border-radius: 13px;
+            background: var(--tone-bg, var(--primary-soft));
+            color: var(--tone-fg, var(--primary));
+            font-size: 1.05rem;
             font-weight: 700;
-        }
-
-        .favicon {
-            width: 28px;
-            height: 28px;
-            object-fit: contain;
+            letter-spacing: -0.02em;
         }
 
         .card h2 {
@@ -343,7 +337,6 @@
             color: var(--muted);
         }
 
-        /* Native modal <dialog> */
         dialog.modal-dialog {
             width: min(460px, calc(100% - 32px));
             padding: 28px;
@@ -533,6 +526,15 @@
         const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
         const systemDarkMedia = window.matchMedia("(prefers-color-scheme: dark)");
 
+        const MONOGRAM_TONES = [
+            { bg: "light-dark(rgba(0, 113, 227, 0.12), rgba(41, 151, 255, 0.18))", fg: "light-dark(#0071e3, #5ac8fa)" },
+            { bg: "light-dark(rgba(88, 86, 214, 0.12), rgba(94, 92, 230, 0.20))", fg: "light-dark(#5856d6, #7d7aff)" },
+            { bg: "light-dark(rgba(52, 199, 89, 0.14), rgba(48, 209, 88, 0.18))", fg: "light-dark(#248a3d, #30d158)" },
+            { bg: "light-dark(rgba(255, 149, 0, 0.14), rgba(255, 159, 10, 0.18))", fg: "light-dark(#c93400, #ff9f0a)" },
+            { bg: "light-dark(rgba(175, 82, 222, 0.12), rgba(191, 90, 242, 0.18))", fg: "light-dark(#af52de, #bf5af2)" },
+            { bg: "light-dark(rgba(0, 199, 190, 0.14), rgba(100, 210, 255, 0.18))", fg: "light-dark(#007aff, #64d2ff)" }
+        ];
+
         let apiKey = "";
         let bookmarks = [];
         let pendingDeleteId = null;
@@ -576,10 +578,24 @@
 
         function hostname(value) {
             try {
-                return new URL(value).hostname;
+                return new URL(value).hostname.replace(/^www\./, "");
             } catch (_) {
                 return "link";
             }
+        }
+
+        function getMonogram(title, host) {
+            const source = (title || host || "U").trim();
+            const firstChar = Array.from(source)[0] || "U";
+            return firstChar.toUpperCase();
+        }
+
+        function getToneForHost(host) {
+            let hash = 0;
+            for (let i = 0; i < host.length; i++) {
+                hash = (hash * 31 + host.charCodeAt(i)) >>> 0;
+            }
+            return MONOGRAM_TONES[hash % MONOGRAM_TONES.length];
         }
 
         async function fetchBookmarks() {
@@ -620,6 +636,7 @@
         function createBookmarkCard(bookmark) {
             const safeUrl = normalizeUrl(bookmark.url);
             const host = hostname(safeUrl);
+            const tone = getToneForHost(host);
 
             const article = document.createElement("article");
             article.className = "card";
@@ -630,20 +647,12 @@
             link.target = "_blank";
             link.rel = "noopener noreferrer";
 
-            const faviconBox = document.createElement("span");
-            faviconBox.className = "favicon-box";
-            faviconBox.setAttribute("aria-hidden", "true");
-
-            if (safeUrl) {
-                const img = document.createElement("img");
-                img.className = "favicon";
-                img.src = `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(host)}`;
-                img.alt = "";
-                img.loading = "lazy";
-                faviconBox.appendChild(img);
-            } else {
-                faviconBox.textContent = "URL";
-            }
+            const monogram = document.createElement("span");
+            monogram.className = "monogram";
+            monogram.setAttribute("aria-hidden", "true");
+            monogram.style.setProperty("--tone-bg", tone.bg);
+            monogram.style.setProperty("--tone-fg", tone.fg);
+            monogram.textContent = getMonogram(bookmark.title, host);
 
             const body = document.createElement("span");
 
@@ -658,7 +667,7 @@
             urlSpan.textContent = host;
 
             body.append(title, desc, urlSpan);
-            link.append(faviconBox, body);
+            link.append(monogram, body);
 
             const actions = document.createElement("div");
             actions.className = "card-actions";
@@ -746,7 +755,6 @@
             }
         }
 
-        // Light-dismiss fallback for browsers without <dialog closedby="any">
         if (!("closedBy" in HTMLDialogElement.prototype)) {
             const outside = (e, dialog) => {
                 const r = dialog.getBoundingClientRect();

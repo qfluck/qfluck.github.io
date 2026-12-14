@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +8,7 @@
     <script>
         try {
             document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("bookmark_theme") ?? "light dark";
-        } catch (_) {}
+        } catch (_) { }
     </script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description" content="个人收藏资源管理页面。" />
@@ -19,6 +20,7 @@
             &:has(> head > meta[name="color-scheme"][content="dark"]) {
                 color-scheme: dark;
             }
+
             &:has(> head > meta[name="color-scheme"][content="light"]) {
                 color-scheme: light;
             }
@@ -44,7 +46,10 @@
             accent-color: var(--primary);
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             min-height: 100vh;
@@ -55,7 +60,9 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        a { color: inherit; }
+        a {
+            color: inherit;
+        }
 
         .sr-only {
             position: absolute;
@@ -101,7 +108,10 @@
             font-size: 0.94rem;
         }
 
-        .app[hidden], .auth[hidden] { display: none; }
+        .app[hidden],
+        .auth[hidden] {
+            display: none;
+        }
 
         header {
             position: sticky;
@@ -130,7 +140,9 @@
             white-space: nowrap;
         }
 
-        .home:hover { text-decoration: underline; }
+        .home:hover {
+            text-decoration: underline;
+        }
 
         .logo {
             min-width: 0;
@@ -146,7 +158,8 @@
             align-items: center;
         }
 
-        input, textarea {
+        input,
+        textarea {
             width: 100%;
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
@@ -159,8 +172,13 @@
             transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
         }
 
-        textarea { resize: vertical; min-height: 96px; }
-        input:focus, textarea:focus {
+        textarea {
+            resize: vertical;
+            min-height: 96px;
+        }
+
+        input:focus,
+        textarea:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 4px var(--primary-soft);
         }
@@ -195,7 +213,9 @@
             color: #ffffff;
         }
 
-        .btn.primary:hover { background: var(--primary-hover); }
+        .btn.primary:hover {
+            background: var(--primary-hover);
+        }
 
         .btn.danger {
             border-color: transparent;
@@ -213,17 +233,35 @@
             height: 16px;
         }
 
-        .btn:hover { border-color: var(--border-strong); }
+        .btn:hover {
+            border-color: var(--border-strong);
+        }
 
-        .theme-btn .icon-sun { display: none; }
-        .theme-btn .icon-moon { display: block; }
+        .theme-btn .icon-sun {
+            display: none;
+        }
+
+        .theme-btn .icon-moon {
+            display: block;
+        }
 
         @media (prefers-color-scheme: dark) {
-            :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .icon-sun { display: block; }
-            :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .icon-moon { display: none; }
+            :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .icon-sun {
+                display: block;
+            }
+
+            :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .icon-moon {
+                display: none;
+            }
         }
-        :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-sun { display: block; }
-        :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-moon { display: none; }
+
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-sun {
+            display: block;
+        }
+
+        :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-moon {
+            display: none;
+        }
 
         .main {
             width: min(1240px, calc(100% - 32px));
@@ -328,7 +366,8 @@
             font-size: 0.82rem;
         }
 
-        .empty, .loading {
+        .empty,
+        .loading {
             padding: 32px 24px;
             text-align: center;
             border: 1px solid var(--border);
@@ -416,27 +455,66 @@
             transform: translateX(-50%) translateY(0);
         }
 
-        #toast.error { background: var(--danger); }
+        #toast.error {
+            background: var(--danger);
+        }
+        
+        .favicon{
+            width: 50px;
+        }
 
         @media (max-width: 780px) {
-            .header-inner { grid-template-columns: 1fr; gap: 10px; }
-            .controls { justify-content: flex-start; flex-wrap: wrap; }
-            .search { max-width: none; }
-            .statusbar { align-items: flex-start; flex-direction: column; }
+            .header-inner {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .controls {
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .search {
+                max-width: none;
+            }
+
+            .statusbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
         }
 
         @media (max-width: 520px) {
-            .header-inner, .main { width: min(100% - 24px, 1240px); }
-            .controls > * { flex: 1 1 100%; }
-            .btn.icon { flex-basis: 38px; }
-            .form-actions { flex-direction: column-reverse; }
+
+            .header-inner,
+            .main {
+                width: min(100% - 24px, 1240px);
+            }
+
+            .controls>* {
+                flex: 1 1 100%;
+            }
+
+            .btn.icon {
+                flex-basis: 38px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { transition: none !important; }
+
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+            }
         }
     </style>
 </head>
+
 <body>
     <section id="apiKeyModal" class="auth">
         <form class="auth-card" id="apiKeyForm">
@@ -444,9 +522,11 @@
             <p>输入管理密钥后加载个人收藏。密钥仅保存在当前浏览器。</p>
             <label>
                 管理密钥
-                <input type="password" id="apiKeyInput" placeholder="请输入密钥" autocomplete="current-password" required autofocus />
+                <input type="password" id="apiKeyInput" placeholder="请输入密钥" autocomplete="current-password" required
+                    autofocus />
             </label>
-            <button class="btn primary" type="submit" style="width: 100%; margin-top: 18px; min-height: 44px;">进入收藏</button>
+            <button class="btn primary" type="submit"
+                style="width: 100%; margin-top: 18px; min-height: 44px;">进入收藏</button>
         </form>
     </section>
 
@@ -456,12 +536,17 @@
                 <a class="home" href="/">&larr; 返回个人门户</a>
                 <div class="logo">灵动收藏</div>
                 <div class="controls">
-                    <input class="search" type="search" id="searchInput" placeholder="搜索标题、描述或网址..." autocomplete="off" aria-label="搜索收藏" />
+                    <input class="search" type="search" id="searchInput" placeholder="搜索标题、描述或网址..." autocomplete="off"
+                        aria-label="搜索收藏" />
                     <button class="btn icon theme-btn" id="themeToggle" type="button" title="切换主题" aria-label="切换主题">
-                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364-.707.707M6.343 17.657l-.707.707m12.728 0-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"></path>
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364-.707.707M6.343 17.657l-.707.707m12.728 0-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z">
+                            </path>
                         </svg>
-                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
                         </svg>
                         <span class="sr-only icon-sun">切换到浅色主题</span>
@@ -647,12 +732,15 @@
             link.target = "_blank";
             link.rel = "noopener noreferrer";
 
-            const monogram = document.createElement("span");
-            monogram.className = "monogram";
+            const monogram = document.createElement("img");
             monogram.setAttribute("aria-hidden", "true");
             monogram.style.setProperty("--tone-bg", tone.bg);
             monogram.style.setProperty("--tone-fg", tone.fg);
-            monogram.textContent = getMonogram(bookmark.title, host);
+            monogram.className = "favicon";
+            monogram.src = `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(host)}`;
+            monogram.alt = "";
+            monogram.loading = "lazy";
+
 
             const body = document.createElement("span");
 
@@ -885,4 +973,5 @@
         }
     </script>
 </body>
+
 </html>
